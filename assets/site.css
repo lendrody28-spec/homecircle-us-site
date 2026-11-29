@@ -195,14 +195,16 @@ dialog.help::backdrop{background:rgba(20,30,28,.55)}
 @media (max-width:900px){.nav a{padding:6px 6px;font-size:14px}}
 @media (max-width:760px){.site-head .menu-btn{display:inline-flex}.nav ul{flex-wrap:wrap}}
 
-/* 8 nav items plus the Help pill: a wider header, and the menu button below 1360px.
+/* 9 page links plus the Australia switch and the Help pill.
+   The header is wider than the page column so the links can sit on one line.
+   Below 1680px the menu button takes over, because the row no longer fits.
    The open panel scrolls when it is taller than the remaining viewport (short laptop windows).
-   Above 1360px, leave room so the last inline item is not under the fixed Help pill. */
-.site-head .wrap{max-width:1420px}
-@media (min-width:1361px){
+   Above 1680px, leave room so the last inline item is not under the fixed Help pill. */
+.site-head .wrap{max-width:1760px}
+@media (min-width:1681px){
   .site-head .wrap{padding-right:128px}
 }
-@media (max-width:1360px){
+@media (max-width:1680px){
   .site-head .menu-btn{display:inline-flex;margin-left:auto;min-height:44px;padding:6px 16px;font-size:16px}
   .nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--cream);border-bottom:1px solid var(--line);padding:8px 18px 16px;margin:0;max-height:calc(100vh - 74px);max-height:calc(100dvh - 74px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .nav.open{display:block}
@@ -346,7 +348,7 @@ details.more p{margin:4px 0 0;font-size:16px}
 .region-switch{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;font-size:13px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:2px;line-height:1.3;max-width:100%;overflow-wrap:anywhere;flex:0 1 auto}
 .region-switch-header{flex-shrink:0;white-space:nowrap}
 .region-switch-item{display:none}
-@media (max-width:1360px){
+@media (max-width:1680px){
   .region-switch-header{display:none}
   .region-switch-item{display:list-item}
   .region-switch-menu{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px}
