@@ -9,7 +9,7 @@
   --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:90px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:140px}
 body{margin:0;background:var(--cream);color:var(--text);font-family:var(--sans);font-size:18px;line-height:1.6}
 body.menu-open{position:fixed;top:var(--menu-scroll-y);left:0;right:0;width:100%;overflow:hidden}
 body.menu-open .site-head{background:var(--cream)}
@@ -197,7 +197,9 @@ dialog.help::backdrop{background:rgba(20,30,28,.55)}
 
 /* 8 nav items plus the Help pill: a wider header, and the menu button below 1360px.
    The open panel scrolls when it is taller than the remaining viewport (short laptop windows).
-   Above 1360px, leave room so the last inline item is not under the fixed Help pill. */
+   Above 1360px, leave room so the last inline item is not under the fixed Help pill.
+   Start here and I need support now live in .entry-nav, under this row, so they stay
+   visible without lengthening the row into the Help pill. */
 .site-head .wrap{max-width:1420px}
 @media (min-width:1361px){
   .site-head .wrap{padding-right:128px}
@@ -212,6 +214,12 @@ dialog.help::backdrop{background:rgba(20,30,28,.55)}
   .no-js .nav{display:block;position:static;padding:0}
   .no-js .nav ul{flex-direction:row}
 }
+.entry-nav{background:var(--sage);border-bottom:1px solid var(--sage-d)}
+.entry-nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:52px;padding-top:4px;padding-bottom:4px}
+.entry-nav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:999px;text-decoration:none;font-weight:800;color:var(--ink)}
+.entry-nav a:hover{background:#fff}
+.entry-nav a[aria-current="page"]{background:var(--ink);color:#fff}
+@media (min-width:1361px){.nav-entry{display:none}}
 .help-in .wide{width:100%;margin-top:10px}
 .help-in .plain{border-color:transparent}
 .teal{color:var(--teal)}

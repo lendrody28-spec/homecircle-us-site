@@ -38,6 +38,9 @@ jobs:
           python3 tools/check_links.py
           python3 tools/test_legal.py
           python3 tools/test_gambling_number.py
+          python3 tools/test_before_you_drive.py
+          python3 tools/test_holds_migration.py
+          python3 tools/test_support_pages.py
       - name: Assemble _site (excludes tools/, README.md, SOURCES.md, shots/, *.bundle) and fail if any would be published
         run: python3 tools/package_site.py _site
       - name: Double-check the artifact folder
