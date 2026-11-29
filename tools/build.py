@@ -25,8 +25,10 @@ WEB_EDITS = {
 def web(t):
     return WEB_EDITS.get(t, t)
 
-PAGES = [("index.html", "Home"), ("library.html", "Library"), ("twelve-steps.html", "12 Steps"),
-         ("meditations.html", "Breathing & practices"), ("meetings.html", "Meetings"), ("help.html", "Help"), ("support.html", "Support")]
+PAGES = [("index.html", "Home"), ("start-here.html", "Start here"), ("library.html", "Library"),
+         ("twelve-steps.html", "12 Steps"), ("meditations.html", "Breathing & practices"),
+         ("meetings.html", "Meetings"), ("support-now.html", "Support now"), ("help.html", "Help"),
+         ("support.html", "Support")]
 PRIVACY = L["privacyURL"]
 TERMS = L["termsURL"]
 import hashlib as _h
@@ -238,6 +240,7 @@ def footer(r):
       <li><a class="second" href="tel:988">Call 988<small>Suicide &amp; Crisis Lifeline, 24/7. You can also text 988.</small></a></li>
     </ul>
     <p>{E(s_["sheetIntro"])}</p>
+    <a class="btn ghost wide" href="{r}support-now.html">I need support now</a>
     <a class="btn ghost wide" href="{r}help.html">More helplines on the Help page</a>
     <button class="btn ghost wide plain" type="button" data-close>Close</button>
   </div>
@@ -289,14 +292,18 @@ def build_home():
     <p class="eyebrow">Free · United States · No sign-in</p>
     <h1><span class="grad-text">Support for your recovery journey</span></h1>
     <p class="lede">HomeCircle is a free recovery support website for people in the United States. Breathe along with a guide, read plain-language guides and the 12 Steps, and find links to AA, NA and GA's own sites.</p>
-    <div class="btn-row"><a class="btn" href="meditations.html">Breathe now</a><a class="btn ghost" href="library.html">Open the Library</a><a class="btn ghost" href="help.html">Get help</a></div>
+    <div class="btn-row"><a class="btn" href="start-here.html">Start here</a><a class="btn ghost" href="support-now.html">I need support now</a><a class="btn ghost" href="meditations.html">Breathe now</a><a class="btn ghost" href="library.html">Open the Library</a><a class="btn ghost" href="help.html">Get help</a></div>
     <p class="small">Everything here is free. No accounts, no cookies, no ads, no trackers and no analytics. Anything you save stays in this browser. Read our <a href="{HEALTH_PRIVACY}">Consumer Health Data Privacy Policy</a>.</p>
   </div>
   <div class="hero-art"><img src="assets/logo-192.png" alt="HomeCircle logo: three people with arms raised inside a circle" width="260" height="260"><p>You're not alone.</p></div>
 </section>
-<div class="notice"><strong>Need help right now?</strong> {E(L["notMedicalDevice"])} In an emergency call <a href="tel:911">911</a>. For crisis support call or text <a href="tel:988">988</a>.</div>
+<div class="notice"><strong>Need help right now?</strong> {E(L["notMedicalDevice"])} In an emergency call <a href="tel:911">911</a>. For crisis support call or text <a href="tel:988">988</a>. <a href="support-now.html">I need support now</a> puts those lines first, then a short grounding exercise.</div>
 <h2>What you can do here</h2>
 <div class="grid g4">{tiles}</div>
+<div class="grid g2 mt">
+<div class="card sage"><h2 class="mt0">Start here</h2><p>A calm path if this is your first visit, including what a first meeting is like and an optional four-week outline.</p><a class="btn" href="start-here.html">Start here</a></div>
+<div class="card"><h2 class="mt0">I need support now</h2><p>911, 988, SAMHSA, and the other US lines on this site, then a grounding exercise you can use on the page.</p><a class="btn danger" href="support-now.html">I need support now</a></div>
+</div>
 <div class="card sage mt" id="before-you-drive"><h2 class="mt0">Before you drive</h2><p>Other ways home if you&#x27;re not sure you&#x27;re okay to drive, what alcohol and drugs can do, and official US figures.</p><a class="btn" href="before-you-drive.html">Before you drive</a></div>
 <div class="card mt"><h2 class="mt0">Coming soon</h2><p>Events and pages for families and partners are on the way. To find a meeting, use the <a href="meetings.html">Find a meeting</a> page, which links to each group&#x27;s own official finder.</p></div>
 <div class="card sage mt"><h3>Support, not medical care</h3><p>{E(L["gpLine"])}</p><p>{E(L["notAffiliated"])}</p><p>HomeCircle never reproduces the Big Book or NA literature. We link to the free official pages instead.</p></div>"""
@@ -342,7 +349,7 @@ def holds_toggle(r):
 # ---------- breathing widget ----------
 def breath_widget(ids, r, default):
     opts = "".join(f'<option value="{i}"{" selected" if i == default else ""}>{E(ITEMS[i]["title"])}</option>' for i in ids)
-    cues = "".join(f'<div data-cue-for="{i}"><p><strong>{E(ITEMS[i]["title"])}:</strong> {E(ITEMS[i]["summary"])}</p><ul>' + "".join(f'<li><strong>{E(s["title"])}</strong>: {E(s["cue"])}</li>' for s in ITEMS[i]["steps"]) + "</ul></div>" for i in ids)
+    cues = "".join(f'<div data-cue-for="{i}"{" hidden" if i != default else ""}><p><strong>{E(ITEMS[i]["title"])}:</strong> {E(ITEMS[i]["summary"])}</p><ul>' + "".join(f'<li><strong>{E(s["title"])}</strong>: {E(s["cue"])}</li>' for s in ITEMS[i]["steps"]) + "</ul></div>" for i in ids)
     choose = f'<div><label for="b-pattern">Pattern</label><select id="b-pattern" data-pattern>{opts}</select></div>' if len(ids) > 1 else ""
     return f"""<div class="breath player" data-breath="{default}">
   <div class="breath-stage" aria-hidden="true"><div class="breath-ring"></div><div class="breath-ball"></div><div class="breath-label dark"><b data-phase>Ready</b><span data-count></span></div></div>
@@ -526,6 +533,7 @@ def build_help():
 <p class="lede">We're here to support you. Help is always available. You're not alone.</p>
 <p><strong>{E(L["notMedicalDevice"])}</strong></p>
 <div class="notice"><strong>Call 911 immediately</strong> if a life is in danger. <strong>Call or text 988</strong> any time, 24/7, for the Suicide &amp; Crisis Lifeline, including for a substance use crisis.</div>
+<p><a href="support-now.html">I need support now</a> keeps 911 and 988 at the top of the page, then a short grounding exercise, then a link to meeting finders.</p>
 <h2>Helplines</h2>
 <div class="grid g3">{lines}</div>
 <p class="small">These are independent services. HomeCircle is not affiliated with them.</p>
@@ -616,7 +624,7 @@ def build_overdose():
 def build_support():
     body = f"""<h1>HomeCircle Support</h1>
 <p class="lede">Help with the HomeCircle website, and how to contact us.</p>
-<div class="notice"><strong>In crisis or need help now?</strong> HomeCircle is not an emergency service. Call <a href="tel:911">911</a> in an emergency, or call or text <a href="tel:988">988</a>. <a href="help.html">More helplines</a>.</div>
+<div class="notice"><strong>In crisis or need help now?</strong> HomeCircle is not an emergency service. Call <a href="tel:911">911</a> in an emergency, or call or text <a href="tel:988">988</a>. Open <a href="support-now.html">I need support now</a>, or see <a href="help.html">more helplines</a>.</div>
 <h2>Contact us</h2>
 <div class="card"><p>Email: <a href="mailto:{L["supportEmail"]}">{L["supportEmail"]}</a></p><p>Please include your device and a short description of the issue. This email is not a crisis line.</p></div>
 <h2 id="website">About this website</h2>
@@ -708,6 +716,7 @@ def build_meetings():
     # on both sites: title and lede, list slot, kinds / about, official finders.
     body = f"""<h1>Find a meeting</h1>
 <p class="lede">Official meeting finders from the groups themselves.</p>
+<p>New here? <a href="start-here.html">Start here</a> is a plain-language note on what a first meeting is like. If you need someone this minute, <a href="support-now.html">I need support now</a> puts 911 and 988 first.</p>
 <p>Meeting times change, so check with the group before you go. For any health concern, talk to your doctor. HomeCircle is support, not medical care.</p>
 {meetings_list_slot()}
 <h2 id="kinds">Kinds of meetings</h2>
@@ -827,6 +836,153 @@ def build_legal():
 <div class="btn-row">{req("Appeal: health data request", "Appeal a decision")}</div>
 <p class="small">This email is not a crisis line.</p>""")
 
+def action_row(btns):
+    return "".join(
+        f'<a class="btn ghost" href="{E(href)}"{" rel=\"noopener\"" if href.startswith("http") else ""}>{E(label)}</a>'
+        for href, label in btns
+    )
+
+def build_support_now():
+    """Crisis lines first, then a static grounding/breath block, then the meetings finder.
+
+    911 and 988 are in the first bytes of <main>, before the h1 and before any exercise.
+    Numbers are plain tel:/sms: links, not inside <details>. The slow out-breath is the
+    default and has no hold. Box and 4-7-8 stay in the existing circle; site.js hides
+    those options when hideHolds is set. Nothing new is written to localStorage.
+    """
+    ground = ITEMS["guide-54321"]
+    slow = ITEMS["breath-46"]
+    ground_steps = "".join(f"<li><strong>{E(s['title'])}.</strong> {E(s['cue'])}</li>" for s in ground["steps"])
+    breath_steps = "".join(f"<li><strong>{E(s['title'])}.</strong> {E(s['cue'])}</li>" for s in slow["steps"])
+    # 988 and SAMHSA are already in the top block. The cards are the other lines on the site.
+    others = [US_LINES[i] for i in (1, 3, 4, 5)]
+    cards = []
+    for name, one, btns, _info, url in others:
+        extra = ""
+        if name.startswith("National Domestic"):
+            extra = "<p class=\"small\">If someone may check your phone or browser, their site has its own quick-exit button.</p>"
+        cards.append(
+            f'<div class="card"><h3>{E(name)}</h3><p class="one">{E(one)}</p>'
+            f'<div class="btn-row">{action_row(btns)}</div>{extra}'
+            f'<p class="small"><a href="{E(url)}" rel="noopener">{E(domain_of(url))}</a></p></div>'
+        )
+    body = f"""<div id="now" class="btn-row">
+<a class="btn danger" href="tel:911" aria-label="Call 911, emergency">Call 911</a>
+<a class="btn" href="tel:988" aria-label="Call 988, Suicide and Crisis Lifeline">Call 988</a>
+<a class="btn ghost" href="sms:988" aria-label="Text 988, Suicide and Crisis Lifeline">Text 988</a>
+<a class="btn ghost" href="tel:18006624357" aria-label="Call SAMHSA's National Helpline, 1-800-662-4357">Call SAMHSA 1-800-662-4357</a>
+</div>
+<p><strong>911</strong> is for emergencies: police, fire, or ambulance. <strong>988</strong> is the Suicide &amp; Crisis Lifeline. Call or text 988 any time, day or night. You don't have to be suicidal to reach out. You can also <a href="https://988lifeline.org/chat/" rel="noopener">chat with 988 online</a>. <strong>SAMHSA's National Helpline</strong> is <a href="tel:18006624357">1-800-662-4357</a> (TTY <a href="tel:18004874889">1-800-487-4889</a>), free and confidential, 24/7, for treatment referral and information in English and Spanish. It doesn't provide counseling.</p>
+<p>If someone might be overdosing, call <a href="tel:911">911</a> first. Then see <a href="overdose.html">what to do in an overdose</a>.</p>
+<h1>I need support now</h1>
+<p class="lede">You can use the lines above right now. The other lines on this site are next, then a short grounding exercise you can do here. Nothing you notice is saved, and you don't need an account.</p>
+<h2>Other lines</h2>
+<p>These are the other lines from the Help page. The number is on the button. You don't have to open anything else to reach them.</p>
+<div class="grid g2">{"".join(cards)}</div>
+<p class="small"><a href="help.html">More detail on the Help page</a>, including lines for family and friends. Hours and numbers can change, so check the service's own website. Checked 4 November 2026.</p>
+<section id="ground" aria-labelledby="ground-h">
+<h2 id="ground-h">A minute on the ground</h2>
+<p>{E(web(ground["paragraphs"][0]))}</p>
+<p>{E(web(ground["paragraphs"][1]))}</p>
+<div class="note">{E(L["trauma"])}</div>
+<ol class="steps-list">{ground_steps}</ol>
+<p>This list stays on the page after it loads. It doesn't ask you to sign in, and it doesn't save what you name.</p>
+<p><a href="{item_href("guide-54321")}">5-4-3-2-1 grounding in the library</a>, if you want the same steps with pictures.</p>
+</section>
+<section id="breathe" aria-labelledby="breathe-h">
+<h2 id="breathe-h">A slow breath, if you want one</h2>
+<div class="note"><strong>Before you start.</strong> {E(L["beforeYouStart"])}</div>
+<div class="notice"><strong>Breath holds.</strong> {E(L["breathHold"])} The slow out-breath has no hold. Skip this if focusing on your breath doesn't feel right.</div>
+<p>{E(web(slow["paragraphs"][0]))} {E(web(slow["paragraphs"][1]))}</p>
+<ol class="steps-list">{breath_steps}</ol>
+<p>Repeat a few times, or stop and breathe normally. These two counts are not a treatment.</p>
+<h3>Follow the circle</h3>
+<p>The circle is optional. The counts above already work if the circle doesn't. Press Start to follow it, and Stop or Esc to end. The slow out-breath is selected to begin with. Box breathing and 4-7-8 include a hold, so they drop out of the list when breath holds are hidden in this browser.</p>
+{breath_widget(["breath-46", "breath-box", "breath-478"], "", "breath-46")}
+<p class="note small" data-holds-hidden-note hidden>Breath holds are hidden in this browser, so box breathing and 4-7-8 are left out of the circle. The slow out-breath has no hold. You can change this with the setting below.</p>
+{holds_toggle("")}
+</section>
+<section id="meeting" aria-labelledby="meeting-h">
+<h2 id="meeting-h">A meeting, when you want one</h2>
+<p>Walking in a few minutes late is completely fine. You can just sit and listen. You don't have to speak.</p>
+<p>HomeCircle does not host meetings. <a href="meetings.html">Find a meeting</a> links straight to each group's own official finder. A link there is not a recommendation or a ranking.</p>
+<p><a class="btn" href="meetings.html">Find a meeting</a></p>
+<p>New to this? <a href="start-here.html">Start here</a> is a longer, calmer note on a first meeting.</p>
+<p class="small">{E(L["notAffiliated"])} HomeCircle isn't affiliated with or endorsed by SMART Recovery, or by any other group linked from Find a meeting.</p>
+<p class="small">{E(L["gpLine"])} {E(L["notMedicalDevice"])}</p>
+</section>"""
+    page("support-now.html", "support-now.html", "I need support now – HomeCircle",
+         "911, 988, SAMHSA's National Helpline, and other US lines, then a short grounding exercise and a link to official meeting finders. Free, no account.",
+         body)
+
+def build_start_here():
+    """A first-visit path in HomeCircle's own words. No fellowship literature, no stored notes."""
+    weeks = [
+        ("Week 1", "Show up once", "One meeting.",
+         "Open Find a meeting and pick a time you can reach. You can listen the whole time. A few minutes late is fine. You can leave when you need to."),
+        ("Week 2", "One steady thing", "One ordinary repeat.",
+         "Choose one small thing to come back to on most days: a meal you sit down for, a bedtime, a short walk, or a message to someone you trust. If you want to remember it, use paper. This page does not save it. Missing a day is not a failure. The next day is a new try."),
+        ("Week 3", "Listen, or say a little", "A second visit, only if you want one.",
+         "You can return to the same meeting or try a different one. You still don't have to speak. If you say your first name, or that you are new, that is plenty."),
+        ("Week 4", "One thing to return to", "What you might use again.",
+         "Notice what helped even slightly: a meeting, a person, or a quiet practice on this site, such as the slow out-breath. Plan to use that once in the week ahead. That is the whole task."),
+    ]
+    week_cards = "".join(
+        f'<div class="card"><p class="num">{E(label)}</p><h3>{E(title)}</h3><p><strong>Focus:</strong> {E(focus)}</p><p>{E(prompt)}</p></div>'
+        for label, title, focus, prompt in weeks
+    )
+    body = f"""<div id="now" class="btn-row">
+<a class="btn danger" href="tel:911" aria-label="Call 911, emergency">Call 911</a>
+<a class="btn" href="tel:988" aria-label="Call 988, Suicide and Crisis Lifeline">Call 988</a>
+<a class="btn ghost" href="sms:988" aria-label="Text 988, Suicide and Crisis Lifeline">Text 988</a>
+</div>
+<div class="notice" id="safety"><strong>Do not stop heavy drinking, or sedatives such as benzodiazepines (benzos), suddenly without a doctor.</strong> Stopping either one all at once can be dangerous. Talk with a doctor before you cut down or stop. This page can't tell you how to do that, and it won't give a day-by-day timeline. For treatment referrals, call <a href="tel:18006624357">SAMHSA's National Helpline, 1-800-662-4357</a>. If this is an emergency, call <a href="tel:911">911</a>. If you are in crisis, call or text <a href="tel:988">988</a>. If this note doesn't apply to you, you can keep reading.</div>
+<h1>Start here</h1>
+<p class="lede">If this is your first visit, you can go slowly. This page is a plain path: what a first meeting is like, where to find one, and an optional four-week outline. It is free. There is no account. Nothing you decide here is stored in this browser.</p>
+<div class="btn-row"><a class="btn" href="meetings.html">Find a meeting</a><a class="btn ghost" href="support-now.html">I need support now</a></div>
+<p>Walking in a few minutes late is completely fine. You can just sit and listen. You don't have to speak.</p>
+<h2>You don't have to have it figured out</h2>
+<p>You can read this and leave. You can open one link. You don't have to tell your story, make a promise, or decide today what comes next. HomeCircle is a website of guides and links to other groups. It is support, not medical care, and it is not a crisis service.</p>
+<p>If you need a person right now, open <a href="support-now.html">I need support now</a>. 911 and 988 are at the top of that page, before any exercise.</p>
+<section id="first-meeting" aria-labelledby="first-meeting-h">
+<h2 id="first-meeting-h">What to expect at a first meeting</h2>
+<p>Meetings are run by the groups themselves. HomeCircle does not host them, and no one from HomeCircle will be there to introduce you. The notes below are HomeCircle's own words, for someone who is unsure. They are not a script from any group. Each group sets its own format. Check that group's listing. Meeting times change.</p>
+<ul>
+<li><strong>You don't have to speak.</strong> Sitting and listening is a full way to be there.</li>
+<li><strong>You can just listen.</strong> You don't have to share a story.</li>
+<li><strong>Listening is free.</strong> You don't pay HomeCircle, and you don't need an account. You don't have to pay to sit and listen. Check the listing for anything that group wants you to know.</li>
+<li><strong>A few minutes late is okay.</strong> Leaving when you need to is okay too.</li>
+<li><strong>The listing says how you join.</strong> Some meetings are in a room, some are online, and some are by phone. Some welcome anyone who wants to listen, including family and friends. Some are only for people who want to stop.</li>
+</ul>
+<p>HomeCircle is an independent directory. A link is not a recommendation or a ranking. <a href="meetings.html">Find a meeting</a> opens each group's own official finder.</p>
+<p><a class="btn" href="meetings.html">Find a meeting</a></p>
+<div class="card mt"><h3 class="mt0">Keep your details private</h3><p>{E(L["privateDetails"])}</p></div>
+</section>
+<h2>A simple order, if you want one</h2>
+<ol>
+<li>If you need someone now, open <a href="support-now.html">I need support now</a>. Call <a href="tel:911">911</a> in an emergency, or call or text <a href="tel:988">988</a>.</li>
+<li>Read the notes above on a first meeting.</li>
+<li>Open <a href="meetings.html">Find a meeting</a> and use one group's own finder. HomeCircle does not host the meeting.</li>
+<li>Go, or join from where you are. A few minutes late is fine. Listening is enough.</li>
+<li>If you want something quiet afterward, try the <a href="{item_href("breath-46")}">slow out-breath</a>. It has no breath hold. Skip breath holds if they aren't right for you.</li>
+</ol>
+<section id="first-30-days" aria-labelledby="first-30-h">
+<h2 id="first-30-h">First 30 days, if you want a loose outline</h2>
+<p>Optional. Four weeks of simple prompts, in HomeCircle's own words. This is not a program you join, not a worksheet from any fellowship, and not medical advice. Nothing here is saved. There is no account, no streak, and nothing to tick. Skip a week, repeat a week, or ignore this section.</p>
+<p>These are weekly prompts, not a day-by-day plan. They don't describe what your body will do, and they don't promise how you will feel.</p>
+<div class="twelve">{week_cards}</div>
+<p>If a week goes badly, you can start that week again. If the safety note at the top applies to you, it still applies in every week. If you are in danger, call <a href="tel:911">911</a>. If you need to talk, call or text <a href="tel:988">988</a>.</p>
+<p><a class="btn" href="meetings.html">Find a meeting</a> <a class="btn ghost" href="support-now.html">I need support now</a></p>
+</section>
+<h2>What HomeCircle is, and isn't</h2>
+<p>{E(L["gpLine"])} {E(L["notMedicalDevice"])} In an emergency call <a href="tel:911">911</a>. For crisis support call or text <a href="tel:988">988</a>.</p>
+<p>{E(L["notAffiliated"])} HomeCircle isn't affiliated with or endorsed by SMART Recovery, or by any other group linked from <a href="meetings.html">Find a meeting</a>. HomeCircle does not host meetings.</p>
+<p>The only choice this website can keep in the browser is the optional "hide breath holds" setting, on pages that include that switch. This page doesn't add a journal, a list of labels, or a health record.</p>
+<div class="btn-row"><a class="btn ghost" href="library.html">Library</a><a class="btn ghost" href="meditations.html">Breathing</a><a class="btn ghost" href="help.html">Helplines</a><a class="btn ghost" href="support.html">Website help</a></div>"""
+    page("start-here.html", "start-here.html", "Start here – HomeCircle",
+         "A plain-language first visit: what a first meeting is like, a link to official US meeting finders, and an optional four-week outline. Free, no account. HomeCircle does not host meetings.",
+         body)
+
 # ---------- sitemap and robots ----------
 def build_sitemap():
     urls = "".join(f"  <url><loc>{canonical(p)}</loc></url>\n" for p in sorted(BUILT))
@@ -899,7 +1055,7 @@ def build_drive():
          body)
 
 
-build_home(); build_library(); build_steps(); build_meditations(); build_meetings(); build_help(); build_overdose(); build_drive(); build_support(); build_legal()
+build_home(); build_library(); build_steps(); build_meditations(); build_meetings(); build_help(); build_overdose(); build_drive(); build_support(); build_support_now(); build_start_here(); build_legal()
 for i in C["items"]:
     build_item(i)
 build_books()
