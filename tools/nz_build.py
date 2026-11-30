@@ -27,6 +27,9 @@ def build_all(g):
     nz_plain = g["nz_plain"]
     web = g["web"]
     ROOT = g["ROOT"]
+    doors = g["doors"]
+    TRUST = g["TRUST"]
+    WITHDRAWAL = g["WITHDRAWAL"]
     mail = '<a href="mailto:support@homecircle.au">support@homecircle.au</a>'
 
     def line(name, one, btns, info, url):
@@ -54,12 +57,14 @@ def build_all(g):
   <div class="hero-art"><img src="../assets/logo-192.png" alt="HomeCircle logo: three people with arms raised inside a circle" width="260" height="260"><p>You're not alone.</p></div>
 </section>
 <div class="notice"><strong>Need help right now?</strong> {E(L["notMedicalDevice"])} In an emergency call <a href="tel:111">111</a>. You can call or text <a href="tel:1737">1737</a> any time. 1737 is not a crisis team. <a href="support-now.html">I need support now</a> puts 111 first.</div>
+{doors("start-here.html", "A numbered path: safety first, a calm tool, a first meeting, and official meeting finders.", "families.html", "If you are worried about a partner, family member, friend, or someone in your whānau. Safety lines come first.")}
 <h2>What you can do here</h2>
 <div class="grid g4">{tiles}</div>
 <div class="grid g2 mt">
 <div class="card sage"><h2 class="mt0">Start here</h2><p>A calm path if this is your first visit, including what a first meeting is like and an optional four-week outline.</p><a class="btn" href="start-here.html">Start here</a></div>
 <div class="card"><h2 class="mt0">I need support now</h2><p>111, 1737, Lifeline Aotearoa, TAUTOKO, Healthline and the Alcohol Drug Helpline, then a grounding exercise you can use on the page.</p><a class="btn danger" href="support-now.html">I need support now</a></div>
 </div>
+<div class="card mt"><h2 class="mt0">Hard moments</h2><p>After work, a party, or a holiday can be the loud part of the week. <a href="hard-moments.html">Hard moments</a> is a short practical guide for those patches.</p><a class="btn ghost" href="hard-moments.html">Hard moments</a></div>
 <div class="card sage mt"><h3>Support, not medical care</h3><p>{E(L["gpLine"])}</p><p>{NZ_INDEPENDENCE}</p><p>{NZ_NO_APP} HomeCircle never reproduces the Big Book or NA literature. We link to the free official pages instead.</p></div>""")
 
     # ---------- library hub ----------
@@ -296,6 +301,7 @@ def build_all(g):
 <p>Call <a href="tel:111">111</a> if you are in immediate danger. The lines below are for family violence and sexual harm. They are not a substitute for 111.</p>
 <div class="grid g2">{"".join(safety)}</div>
 <h2 id="family">Family and whānau</h2>
+<p><a href="families.html">Family and supporters</a> puts danger lines first, then notes on a calm conversation, boundaries, and looking after yourself. <a href="hard-moments.html">Hard moments</a> covers after work, a party, and a holiday.</p>
 <div class="note">This is not medical advice. For a health concern, talk to a doctor or call Healthline on <a href="tel:0800611116">0800 611 116</a>. If a life is in danger, call 111.</div>
 <div class="grid g2">{"".join(fam)}</div>
 <h2>Find a service</h2>
@@ -472,6 +478,17 @@ def build_all(g):
 <h1>Start here</h1>
 <p class="lede">If this is your first visit, you can go slowly. This page is a plain path: what a first meeting is like, where to find one, and an optional four-week outline. It is free. There is no account. Nothing you decide here is stored in this browser. {NZ_NO_APP}</p>
 <p>You can call or text <a href="tel:1737">1737</a> any time. 1737 is not a crisis team, and it is not a mental health service for people with severe mental illness or psychological distress. If a life is in danger, call <a href="tel:111">111</a>. Lifeline Aotearoa is <a href="tel:0800543354">0800 543 354</a> and TAUTOKO is <a href="tel:0508828865">0508 828 865</a>, both from 7:00am to midnight, seven days. Healthline is <a href="tel:0800611116">0800 611 116</a>. The Alcohol Drug Helpline is <a href="tel:0800787797">0800 787 797</a>.</p>
+{doors("#start-path", "Stay on this page and follow the numbered path below.", "families.html", "If you are worried about a partner, family member, friend, or someone in your whānau. Safety lines come first.")}
+<h2 id="start-path-h">A numbered path</h2>
+<ol class="start-path" id="start-path">
+<li><h3>Safety first</h3><p>If a life is in danger, call <a href="tel:111">111</a>. You can call or text <a href="tel:1737">1737</a>. 1737 is not a crisis team. Read the <a href="#safety">safety note</a> before you change how much you drink or use. {WITHDRAWAL}</p></li>
+<li><h3>A calm tool</h3><p>Try the <a href="{item_href("breath-46")}">slow out-breath</a>. It has no breath hold. Or use <a href="support-now.html#ground">a minute on the ground</a>.</p></li>
+<li><h3>A first meeting</h3><p>Read <a href="#first-meeting">what to expect</a>. You can sit and listen. You don't have to speak. A few minutes late is fine.</p></li>
+<li><h3>Official meeting finders</h3><p><a href="meetings.html">Find a meeting</a> opens each group's own official finder. HomeCircle does not host the meeting.</p></li>
+<li><h3>Family and supporters</h3><p>If this is for someone else, or you want a page to share with them, open <a href="families.html">Family and supporters</a>.</p></li>
+</ol>
+<p class="note">{TRUST}</p>
+<p>For after work, a party, or a holiday, see <a href="hard-moments.html">Hard moments</a>.</p>
 <div class="btn-row"><a class="btn" href="meetings.html">Find a meeting</a><a class="btn ghost" href="support-now.html">I need support now</a></div>
 <p>Walking in a few minutes late is completely fine. You can just sit and listen. You don't have to speak.</p>
 <h2>You don't have to have it figured out</h2>
@@ -489,14 +506,6 @@ def build_all(g):
 <p><a class="btn" href="meetings.html">Find a meeting</a></p>
 <div class="card mt"><h3 class="mt0">Keep your details private</h3><p>{E(L["privateDetails"])}</p></div>
 </section>
-<h2>A simple order, if you want one</h2>
-<ol>
-<li>If you need someone now, call <a href="tel:111">111</a>, or open <a href="support-now.html">I need support now</a>.</li>
-<li>Read the notes above on a first meeting.</li>
-<li>Open <a href="meetings.html">Find a meeting</a> and use one group's own finder.</li>
-<li>Go, or join from where you are. Listening is enough.</li>
-<li>If you want something quiet afterward, try the <a href="{item_href("breath-46")}">slow out-breath</a>. It has no breath hold.</li>
-</ol>
 <section id="first-30-days" aria-labelledby="first-30-h">
 <h2 id="first-30-h">First 30 days, if you want a loose outline</h2>
 <p>Optional. Four weeks of simple prompts, in HomeCircle's own words. This is not a programme you join, and not medical advice. Nothing here is saved. Skip a week, repeat a week, or ignore this section.</p>
@@ -509,7 +518,7 @@ def build_all(g):
 <p>{E(L["gpLine"])} {E(L["notMedicalDevice"])} In an emergency in New Zealand call <a href="tel:111">111</a>.</p>
 <p>{NZ_INDEPENDENCE} {NZ_NO_APP}</p>
 <p>The only choice this website can keep in the browser is the optional "hide breath holds" setting, on pages that include that switch. This page doesn't add anything else.</p>
-<div class="btn-row"><a class="btn ghost" href="library.html">Library</a><a class="btn ghost" href="meditations.html">Breathing</a><a class="btn ghost" href="help.html">Helplines</a><a class="btn ghost" href="support.html">Website help</a></div>""")
+<div class="btn-row"><a class="btn ghost" href="library.html">Library</a><a class="btn ghost" href="meditations.html">Breathing</a><a class="btn ghost" href="help.html">Helplines</a><a class="btn ghost" href="families.html">Family and supporters</a><a class="btn ghost" href="hard-moments.html">Hard moments</a><a class="btn ghost" href="support.html">Website help</a></div>""")
 
     # ---------- support ----------
     page("nz/support.html", "support.html", "Support – HomeCircle",
@@ -579,6 +588,83 @@ def build_all(g):
 <p>These terms are governed by the laws of Queensland, Australia. You may also be able to bring a claim in the courts where you live. There is no arbitration and no class-action waiver. Please email us first so we can try to sort it out.</p>
 <h2>Changes</h2>
 <p>We may update these terms and will post the new date here.</p>""")
+
+    page("nz/families.html", "", "Family and supporters – HomeCircle",
+         "For family and friends in New Zealand: 111, Women's Refuge, Are You OK, 1737, Lifeline Aotearoa from 7:00am to midnight, the Alcohol Drug Helpline, and Al-Anon NZ. 1737 is not a crisis team.",
+         f"""<h1>Family and supporters</h1>
+<p class="lede">If someone you care about is drinking, using drugs, or gambling, you can use this page. It is for family, whānau, and friends in Aotearoa New Zealand. It is support, not medical care. It is not a promise that a talk will go well.</p>
+<section id="danger" aria-labelledby="danger-h">
+<h2 id="danger-h">If someone is in danger right now</h2>
+<p>These lines come first. Read them before any conversation or boundary tips on this page.</p>
+<div class="btn-row">
+<a class="btn danger" href="tel:111">Call 111</a>
+<a class="btn" href="tel:0800733843">Call 0800 733 843</a>
+<a class="btn" href="tel:0800456450">Call 0800 456 450</a>
+<a class="btn" href="tel:1737">Call 1737</a>
+<a class="btn ghost" href="sms:1737">Text 1737</a>
+</div>
+<ul>
+<li><strong>111</strong> is for emergencies in New Zealand: Police, Fire or Ambulance. If a life is in danger, call <a href="tel:111">111</a>.</li>
+<li><strong>Women's Refuge</strong>: call <a href="tel:0800733843">0800 733 843</a>, 24 hours a day, 7 days a week. <a href="https://womensrefuge.org.nz/get-help/" rel="noopener">womensrefuge.org.nz</a></li>
+<li><strong>Are You OK?</strong>: call <a href="tel:0800456450">0800 456 450</a>. Police describe this as free, confidential support, 24 hours a day, 7 days a week, for anyone experiencing family violence or worried about someone else. <a href="https://www.police.govt.nz/advice/family-violence/help" rel="noopener">police.govt.nz</a></li>
+<li><strong>1737, Need to talk?</strong> Call or text <a href="tel:1737">1737</a>, 24 hours a day, 7 days a week. 1737 is not a crisis team, and it is not a mental health service for people with severe mental illness or psychological distress. If a life is in danger, call 111. 1737 is not a substitute for 111.</li>
+</ul>
+<p>The next line runs from the morning until midnight only. It is not an all-night service. If a life is in danger, call 111 first.</p>
+<ul>
+<li><strong>Lifeline Aotearoa</strong>: call <a href="tel:0800543354">0800 543 354</a> or text HELP to <a href="sms:4357&amp;body=HELP">4357</a>. Open 7:00am to midnight, seven days. There is no service between midnight and 7:00am. <a href="https://www.lifeline.org.nz/services/lifeline-helpline" rel="noopener">lifeline.org.nz</a></li>
+</ul>
+<ul>
+<li><strong>Alcohol Drug Helpline</strong>: call <a href="tel:0800787797">0800 787 797</a> or text <a href="sms:8681">8681</a>, 24 hours a day, 7 days a week. <a href="https://alcoholdrughelp.org.nz/" rel="noopener">alcoholdrughelp.org.nz</a></li>
+<li><strong>Al-Anon New Zealand</strong> is for people affected by someone else's drinking. The official meetings page is <a href="https://al-anon.org.nz/al-anon-meetings/" rel="noopener">al-anon.org.nz</a>.</li>
+</ul>
+<div class="notice"><strong>Don't confront someone while they are intoxicated or if you feel unsafe.</strong> Leave, call 111 if you need to, and talk when you are both safer and they are sober.</div>
+</section>
+<p class="note">{TRUST}</p>
+<h2>Starting a calm conversation</h2>
+<p>Pick a time when you are both sober, not in a rush, and not in front of other people if that would shame them. If you feel unsafe, skip this section and use the lines above.</p>
+<p>Say one thing you saw, and how it landed for you. Two sentences is enough. "I was scared when you did not come home last night" is clearer than a list of everything they have ever done.</p>
+<p>Ask one question, then leave a pause. "Do you want to tell me how this feels for you?" You can offer one next step: a helpline, <a href="meetings.html">a meeting finder</a>, or sitting with them while they call. You cannot take the step for them.</p>
+<p>If they get angry or go quiet, you can pause the talk. "I care about you. We can leave this here for today."</p>
+<h2>Setting a boundary</h2>
+<p>A boundary is what you will do. It is not a rule you invent for them. You might say, in your own words:</p>
+<ul>
+<li>"I will not lend money that might go to alcohol, drugs, or gambling."</li>
+<li>"I will not get in the car if you have been drinking or using."</li>
+<li>"I will leave the room if there is shouting."</li>
+</ul>
+<p>Say it once, when you are safe. You do not have to debate it. A boundary you do not keep turns into a suggestion. You are allowed to protect your sleep, your money, and anyone in your care.</p>
+<h2>Looking after yourself</h2>
+<p>You did not cause this, and you cannot fix it by being perfect. Eat, sleep, and talk to someone who is not in the middle of it: a friend, an Al-Anon meeting, or a helpline on this page.</p>
+<p>If you feel in danger, leave and call <a href="tel:111">111</a>. Your safety comes before the conversation. It is okay to take a day where you do not carry this. That is not giving up on them.</p>
+<p>For the person themselves, <a href="hard-moments.html">Hard moments</a> is a short guide to after work, a party, or a holiday. <a href="start-here.html">Start here</a> is the numbered path for a first meeting.</p>
+<p class="small">{E(L["gpLine"])} {E(L["notMedicalDevice"])} {NZ_INDEPENDENCE} {NZ_NO_APP}</p>""")
+
+    page("nz/hard-moments.html", "", "Hard moments – HomeCircle",
+         "A practical New Zealand guide for after-work urges, social events, and holidays. 111 first. 1737 is not a crisis team. Lifeline Aotearoa is open 7:00am to midnight.",
+         f"""<h1>Hard moments</h1>
+<p class="lede">Some parts of a week are louder than others. This page is for three of them: after work, a social event, and a holiday. It is a practical note for people in Aotearoa New Zealand, not a lecture, and not medical advice.</p>
+<div class="notice" id="safety"><strong>If you are thinking about cutting back or stopping, talk with a doctor first.</strong> {WITHDRAWAL} This page can't tell you how to do that, and it won't give a day-by-day timeline. For health advice, call <a href="tel:0800611116">Healthline on 0800 611 116</a> (24 hours a day). For advice about alcohol or other drugs, call the <a href="tel:0800787797">Alcohol Drug Helpline on 0800 787 797</a> or text <a href="sms:8681">8681</a> (24 hours a day). If this is an emergency, call <a href="tel:111">111</a>.</div>
+<p class="note">{TRUST}</p>
+<div class="btn-row">
+<a class="btn danger" href="tel:111">Call 111</a>
+<a class="btn" href="tel:1737">Call 1737</a>
+<a class="btn ghost" href="sms:1737">Text 1737</a>
+<a class="btn ghost" href="tel:0800787797">Alcohol Drug 0800 787 797</a>
+</div>
+<p>You can call or text <a href="tel:1737">1737</a> any time. 1737 is not a crisis team, and it is not a mental health service for people with severe mental illness or psychological distress. If a life is in danger, call 111.</p>
+<p>The next line runs from the morning until midnight only. It is not an all-night service. Call 111 if a life is in danger.</p>
+<p><strong>Lifeline Aotearoa</strong> is <a href="tel:0800543354">0800 543 354</a>, or text HELP to <a href="sms:4357&amp;body=HELP">4357</a>. Open 7:00am to midnight, seven days. There is no service between midnight and 7:00am.</p>
+<h2>After work</h2>
+<p>The hour after work is a common rough patch. You are tired, and the usual place on the way home is right there. Before you leave, pick the first thing you will do when you get in: a shower, a meal you actually sit down for, a call to someone steady, or the <a href="{item_href("breath-46")}">slow out-breath</a> on this site.</p>
+<p>If the urge shows up in the car or on the bus, you can pull over or step off, text one person, or call <a href="tel:1737">1737</a>. 1737 is not a crisis team. If a life is in danger, call <a href="tel:111">111</a>. You do not have to sort out the whole night. The next hour is enough.</p>
+<h2>Social events and parties</h2>
+<p>You can go to a party and leave when you want. Eat before you arrive. Stand where you can reach the door. If you want something in your hand, choose a drink that is not alcohol. If someone presses you, "Not tonight" is a complete answer. You do not owe a story.</p>
+<p>If the room gets loud, step outside and breathe out slowly once. Then you can go back in, or you can go home. The <a href="support-now.html#ground">grounding exercise</a> on the support page works in a hallway.</p>
+<h2>Holidays</h2>
+<p>A holiday can put family, whānau, money, and old habits in the same room. You can skip one gathering. You can leave early. You can tell one person the hour that is usually hardest and ask them to expect a text.</p>
+<p>If the day goes badly, the next morning is still a new day. You do not have to explain your whole history at the table. If you are there for someone else, <a href="families.html">Family and supporters</a> keeps the danger lines at the top.</p>
+<p>When you want a meeting, <a href="meetings.html">Find a meeting</a> opens each group's own official finder. HomeCircle does not host meetings. <a href="start-here.html">Start here</a> is the longer first-visit path.</p>
+<p class="small">{E(L["gpLine"])} {E(L["notMedicalDevice"])} {NZ_INDEPENDENCE} {NZ_NO_APP}</p>""")
 
     _assert_nz(g)
 

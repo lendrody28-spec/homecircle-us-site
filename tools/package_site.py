@@ -102,9 +102,29 @@ for rel in pages:
             fail(f"{rel}: footer missing Consumer Health Data Privacy Policy link")
         if 'href="tel:111"' in t or "1737" in t:
             fail(f"{rel}: NZ number on a US page")
+    note = "Quick Exit leaves the page fast but does not clear browser history."
+    if note not in t or "data-quick-exit" not in t:
+        fail(f"{rel}: Quick Exit link or history note missing")
+    if "window.open" in t:
+        fail(f"{rel}: uses window.open")
+    body = t.split("<body>", 1)[-1]
+    iq = body.find("data-quick-exit")
+    if nz:
+        if 'href="https://www.metservice.com/"' not in t or "weather.gov" in t:
+            fail(f"{rel}: Quick Exit is not the NZ weather site")
+        if not (0 <= body.find('href="tel:111"') < body.find('href="tel:1737"') < iq):
+            fail(f"{rel}: tel:111 and tel:1737 are not before Quick Exit")
+    else:
+        if 'href="https://www.weather.gov/"' not in t or "metservice.com" in t:
+            fail(f"{rel}: Quick Exit is not the US weather site")
+        if not (0 <= body.find('href="tel:911"') < body.find('href="tel:988"') < iq):
+            fail(f"{rel}: tel:911 and tel:988 are not before Quick Exit")
     for s in re.findall(r'<script[^>]+src="([^"]+)"', t):
         if not (OUT / rel).parent.joinpath(s.split("?")[0]).resolve().exists():
             fail(f"{rel}: script not published: {s}")
+for rel in published:
+    if rel.endswith(".js") and "window.open" in (OUT / rel).read_text():
+        fail(f"{rel}: uses window.open")
 
 # 5. Sitemap lists every page, all on the US domain.
 sm = (OUT / "sitemap.xml").read_text() if (OUT / "sitemap.xml").exists() else ""

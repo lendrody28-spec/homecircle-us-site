@@ -19,4 +19,13 @@ want = ['{"hideHolds":true}'] * 5 + [None, '{"hideHolds":true}', None]
 got = json.loads(subprocess.check_output(["node", "-e", harness, json.dumps(cases)], text=True))
 fails = [(c, g, w) for c, g, w in zip(cases, got, want) if g != w]
 for f in fails: print("FAIL", f)
+full = pathlib.Path(__file__).resolve().parents[1].joinpath("assets/site.js").read_text()
+if "window.open" in full or "document.cookie" in full:
+    fails.append("site.js opens a window or sets a cookie")
+if full.count('e.key === "Escape"') != 2:
+    fails.append("site.js Escape bindings changed")
+if "localStorage.setItem" not in full or full.count("hc.") != full.count("hc.health"):
+    fails.append("site.js storage keys are not limited to hc.health.v1")
+if "hc.exit" in full or "hc.quick" in full or "hc.country" in full:
+    fails.append("site.js added a storage key")
 print(f"{len(cases)} cases, {len(fails)} failure(s)"); sys.exit(1 if fails else 0)

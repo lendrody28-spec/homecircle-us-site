@@ -117,6 +117,8 @@ US_SITE_PATHS = {
     'support.html',
     'terms.html',
     'twelve-steps.html',
+    'families.html',
+    'hard-moments.html',
 }
 
 # NZ pages are a country section. No overdose, driving, or Washington health-privacy pages.
@@ -284,9 +286,40 @@ def head(title, desc, r, path):
 {country_switcher(path)}
 {crisis_bar(country)}"""
 
+US_EXIT_HREF = "https://www.weather.gov/"
+NZ_EXIT_HREF = "https://www.metservice.com/"
+TRUST = "Nothing you type is saved by HomeCircle — what you type stays on your screen and clears when you close this tab"
+WITHDRAWAL = (
+    "Do not stop heavy drinking, or sedatives such as benzodiazepines (benzos), suddenly without a doctor. "
+    "Stopping either one all at once can be dangerous. Talk with a doctor before you cut down or stop."
+)
+
+def quick_exit(country):
+    """A real link, after the crisis tel: links. Script upgrades the click to location.replace. No key shortcut."""
+    if country == "nz":
+        href, where = NZ_EXIT_HREF, "a New Zealand weather site"
+    else:
+        href, where = US_EXIT_HREF, "a US weather site"
+    return (
+        f'<p class="qe-row"><a class="qe-link" id="site-quick-exit" href="{href}" data-quick-exit '
+        f'rel="noopener" aria-label="Quick Exit, leaves this page for {where}" '
+        f'aria-describedby="site-quick-exit-note">Quick Exit</a>'
+        f'<span class="qe-note" id="site-quick-exit-note">Quick Exit leaves the page fast but does not clear browser history.</span></p>'
+    )
+
+def doors(you_href, you_p, care_href, care_p):
+    return f"""<section class="fork" aria-labelledby="fork-h">
+<h2 id="fork-h">For yourself, or for someone you care about</h2>
+<div class="grid g2">
+<a class="card fork-door" href="{you_href}"><span class="tag">For yourself</span><h3>For yourself</h3><p>{you_p}</p></a>
+<a class="card fork-door" href="{care_href}"><span class="tag">For someone you care about</span><h3>For someone you care about</h3><p>{care_p}</p></a>
+</div>
+</section>"""
+
 def crisis_bar(country="us"):
     """Static crisis bar. Plain links: works with no JavaScript.
-    At 480px and under, the longer helplines sit in a no-JS <details> so the bar stays compact."""
+    At 480px and under, the longer helplines sit in a no-JS <details> so the bar stays compact.
+    Quick Exit is a later full-width row, so the emergency tel: links stay first and uncrowded."""
     if country == "nz":
         drug = '<a class="cb-btn" href="tel:0800787797" aria-label="Call the Alcohol Drug Helpline, 0800 787 797">Alcohol Drug 0800 787 797</a>'
         gam = '<a class="cb-btn" href="tel:0800654655" aria-label="Call the Gambling Helpline, 0800 654 655">Gambling 0800 654 655</a>'
@@ -298,6 +331,7 @@ def crisis_bar(country="us"):
   <a class="cb-btn" href="sms:1737" aria-label="Text 1737, Need to Talk?">Text 1737</a>
   <span class="cb-wide">{more}</span>
   <details class="cb-more"><summary>More help lines</summary>{more}</details>
+  {quick_exit("nz")}
 </div></div>"""
     sam = '<a class="cb-btn" href="tel:18006624357" aria-label="Call SAMHSA\'s National Helpline, 1-800-662-4357">SAMHSA Helpline 1-800-662-4357</a>'
     gam = '<a class="cb-btn" href="tel:+18006973738" aria-label="Call or text 1-800-MY-RESET, National Problem Gambling Helpline, 1-800-697-3738">Gambling help 1-800-MY-RESET</a>'
@@ -307,6 +341,7 @@ def crisis_bar(country="us"):
   <a class="cb-btn" href="sms:988" aria-label="Text 988, Suicide and Crisis Lifeline">Text 988</a>
   <span class="cb-wide">{sam}{gam}</span>
   <details class="cb-more"><summary>More help lines</summary>{sam}{gam}</details>
+  {quick_exit("us")}
 </div></div>"""
 
 def header(active, nav_r, asset_r, country="us"):
@@ -339,7 +374,7 @@ def footer(nav_r, country="us"):
     <p>{NZ_INDEPENDENCE}</p>
     <p>For people 18 and over.</p>
   </div>
-  <div><h2>Explore</h2><ul>{"".join(f'<li><a href="{nav_r}{h}">{E(t)}</a></li>' for h, t in PAGES)}</ul></div>
+  <div><h2>Explore</h2><ul>{"".join(f'<li><a href="{nav_r}{h}">{E(t)}</a></li>' for h, t in PAGES)}<li><a href="{nav_r}families.html">Family &amp; supporters</a></li><li><a href="{nav_r}hard-moments.html">Hard moments</a></li></ul></div>
   <div><h2>About</h2><ul>
     <li><a href="{nav_r}{PRIVACY}">Privacy Policy</a></li>
     <li><a href="{nav_r}{TERMS}">Terms of Use</a></li>
@@ -374,7 +409,7 @@ def footer(nav_r, country="us"):
     <p>{E(L["gpLine"])} {E(L["notMedicalDevice"])} In an emergency call <a href="tel:911">911</a>. Call or text <a href="tel:988">988</a> for the Suicide &amp; Crisis Lifeline.</p>
     <p>{E(L["notAffiliated"])}</p>
   </div>
-  <div><h2>Explore</h2><ul>{"".join(f'<li><a href="{nav_r}{h}">{E(t)}</a></li>' for h, t in PAGES)}<li><a href="{nav_r}before-you-drive.html">Before you drive</a></li></ul></div>
+  <div><h2>Explore</h2><ul>{"".join(f'<li><a href="{nav_r}{h}">{E(t)}</a></li>' for h, t in PAGES)}<li><a href="{nav_r}before-you-drive.html">Before you drive</a></li><li><a href="{nav_r}families.html">Family &amp; supporters</a></li><li><a href="{nav_r}hard-moments.html">Hard moments</a></li></ul></div>
   <div><h2>About</h2><ul>
     <li><a href="{nav_r}{PRIVACY}">Privacy Policy</a></li>
     <li><a href="{nav_r}{TERMS}">Terms of Use</a></li>
@@ -455,6 +490,7 @@ def build_home():
   <div class="hero-art"><img src="assets/logo-192.png" alt="HomeCircle logo: three people with arms raised inside a circle" width="260" height="260"><p>You're not alone.</p></div>
 </section>
 <div class="notice"><strong>Need help right now?</strong> {E(L["notMedicalDevice"])} In an emergency call <a href="tel:911">911</a>. For crisis support call or text <a href="tel:988">988</a>. <a href="support-now.html">I need support now</a> puts those lines first, then a short grounding exercise.</div>
+{doors("start-here.html", "A numbered path: safety first, a calm tool, a first meeting, and official meeting finders.", "families.html", "If you are worried about a partner, family member or friend. Safety lines come first, then a calm conversation.")}
 <h2>What you can do here</h2>
 <div class="grid g4">{tiles}</div>
 <div class="grid g2 mt">
@@ -462,7 +498,7 @@ def build_home():
 <div class="card"><h2 class="mt0">I need support now</h2><p>911, 988, SAMHSA, and the other US lines on this site, then a grounding exercise you can use on the page.</p><a class="btn danger" href="support-now.html">I need support now</a></div>
 </div>
 <div class="card sage mt" id="before-you-drive"><h2 class="mt0">Before you drive</h2><p>Other ways home if you&#x27;re not sure you&#x27;re okay to drive, what alcohol and drugs can do, and official US figures.</p><a class="btn" href="before-you-drive.html">Before you drive</a></div>
-<div class="card mt"><h2 class="mt0">Coming soon</h2><p>Events and pages for families and partners are on the way. To find a meeting, use the <a href="meetings.html">Find a meeting</a> page, which links to each group&#x27;s own official finder.</p></div>
+<div class="card mt"><h2 class="mt0">Hard moments</h2><p>After work, a party, or a holiday can be the loud part of the week. <a href="hard-moments.html">Hard moments</a> is a short practical guide for those patches. To find a meeting, use the <a href="meetings.html">Find a meeting</a> page, which links to each group&#x27;s own official finder.</p><a class="btn ghost" href="hard-moments.html">Hard moments</a></div>
 <div class="card sage mt"><h3>Support, not medical care</h3><p>{E(L["gpLine"])}</p><p>{E(L["notAffiliated"])}</p><p>HomeCircle never reproduces the Big Book or NA literature. We link to the free official pages instead.</p></div>"""
     page("index.html", "index.html", "HomeCircle – Support for your recovery journey",
          "HomeCircle is a free US recovery support website: breathing and meditation guides, the 12 Steps, helplines and links to AA, NA and GA's own sites. No accounts.", body)
@@ -787,6 +823,7 @@ def build_help():
 <div class="grid g3">{lines}</div>
 <p class="small">These are independent services. HomeCircle is not affiliated with them.</p>
 <h2 id="family">Family &amp; friends</h2>
+<p><a href="families.html">Family and supporters</a> puts danger lines first, then notes on a calm conversation, boundaries, and looking after yourself. <a href="hard-moments.html">Hard moments</a> covers after work, a party, and a holiday.</p>
 <div class="note">This is not medical advice. For any major concern, see a doctor. If a life is in danger, call 911.</div>
 <div class="grid g2">{"".join(more_card(*f) for f in fam)}</div>
 <h2>Self-help kit</h2>
@@ -819,7 +856,7 @@ OD_SRC = [
 def build_overdose():
     src = "; ".join(f'<a href="{u}" rel="noopener">{n}</a>' for n, u in OD_SRC)
     body = f"""<div class="fam-strip" role="region" aria-label="Call for help now"><a class="btn danger fam-big" href="tel:911">Call 911 now</a>
-<button class="btn ghost fam-exit" type="button" id="quick-exit" aria-label="Quick exit, leaves this site">Quick exit, leaves this site<span class="small fam-esc"> (Esc)</span></button>
+<button class="btn ghost fam-exit" type="button" id="quick-exit" aria-label="Quick exit, leaves this site">Quick exit, leaves this site</button>
 <span class="small fam-exit-note">Quick exit won't clear your browser history. A private window is safer.</span></div>
 <p><strong>Say it's an overdose. Stay with them and do what the 911 dispatcher tells you.</strong></p>
 <p>This is general first aid information, not medical training. Always follow the 911 dispatcher.</p>
@@ -1188,6 +1225,17 @@ def build_start_here():
 <div class="notice" id="safety"><strong>Do not stop heavy drinking, or sedatives such as benzodiazepines (benzos), suddenly without a doctor.</strong> Stopping either one all at once can be dangerous. Talk with a doctor before you cut down or stop. This page can't tell you how to do that, and it won't give a day-by-day timeline. For treatment referrals, call <a href="tel:18006624357">SAMHSA's National Helpline, 1-800-662-4357</a>. If this is an emergency, call <a href="tel:911">911</a>. If you are in crisis, call or text <a href="tel:988">988</a>. If this note doesn't apply to you, you can keep reading.</div>
 <h1>Start here</h1>
 <p class="lede">If this is your first visit, you can go slowly. This page is a plain path: what a first meeting is like, where to find one, and an optional four-week outline. It is free. There is no account. Nothing you decide here is stored in this browser.</p>
+{doors("#start-path", "Stay on this page and follow the numbered path below.", "families.html", "If you are worried about a partner, family member or friend. Safety lines come first, then a calm conversation.")}
+<h2 id="start-path-h">A numbered path</h2>
+<ol class="start-path" id="start-path">
+<li><h3>Safety first</h3><p>If you are in danger, call <a href="tel:911">911</a>. If you are in crisis, call or text <a href="tel:988">988</a>. Read the <a href="#safety">safety note</a> before you change how much you drink or use. {WITHDRAWAL}</p></li>
+<li><h3>A calm tool</h3><p>Try the <a href="{item_href("breath-46")}">slow out-breath</a>. It has no breath hold. Or use <a href="support-now.html#ground">a minute on the ground</a>.</p></li>
+<li><h3>A first meeting</h3><p>Read <a href="#first-meeting">what to expect</a>. You can sit and listen. You don't have to speak. A few minutes late is fine.</p></li>
+<li><h3>Official meeting finders</h3><p><a href="meetings.html">Find a meeting</a> opens each group's own official finder. HomeCircle does not host the meeting.</p></li>
+<li><h3>Family and supporters</h3><p>If this is for someone else, or you want a page to share with them, open <a href="families.html">Family and supporters</a>.</p></li>
+</ol>
+<p class="note">{TRUST}</p>
+<p>For after work, a party, or a holiday, see <a href="hard-moments.html">Hard moments</a>.</p>
 <div class="btn-row"><a class="btn" href="meetings.html">Find a meeting</a><a class="btn ghost" href="support-now.html">I need support now</a></div>
 <p>Walking in a few minutes late is completely fine. You can just sit and listen. You don't have to speak.</p>
 <h2>You don't have to have it figured out</h2>
@@ -1207,14 +1255,6 @@ def build_start_here():
 <p><a class="btn" href="meetings.html">Find a meeting</a></p>
 <div class="card mt"><h3 class="mt0">Keep your details private</h3><p>{E(L["privateDetails"])}</p></div>
 </section>
-<h2>A simple order, if you want one</h2>
-<ol>
-<li>If you need someone now, open <a href="support-now.html">I need support now</a>. Call <a href="tel:911">911</a> in an emergency, or call or text <a href="tel:988">988</a>.</li>
-<li>Read the notes above on a first meeting.</li>
-<li>Open <a href="meetings.html">Find a meeting</a> and use one group's own finder. HomeCircle does not host the meeting.</li>
-<li>Go, or join from where you are. A few minutes late is fine. Listening is enough.</li>
-<li>If you want something quiet afterward, try the <a href="{item_href("breath-46")}">slow out-breath</a>. It has no breath hold. Skip breath holds if they aren't right for you.</li>
-</ol>
 <section id="first-30-days" aria-labelledby="first-30-h">
 <h2 id="first-30-h">First 30 days, if you want a loose outline</h2>
 <p>Optional. Four weeks of simple prompts, in HomeCircle's own words. This is not a program you join, not a worksheet from any fellowship, and not medical advice. Nothing here is saved. There is no account, no streak, and nothing to tick. Skip a week, repeat a week, or ignore this section.</p>
@@ -1227,9 +1267,84 @@ def build_start_here():
 <p>{E(L["gpLine"])} {E(L["notMedicalDevice"])} In an emergency call <a href="tel:911">911</a>. For crisis support call or text <a href="tel:988">988</a>.</p>
 <p>{E(L["notAffiliated"])} HomeCircle isn't affiliated with or endorsed by SMART Recovery, or by any other group linked from <a href="meetings.html">Find a meeting</a>. HomeCircle does not host meetings.</p>
 <p>The only choice this website can keep in the browser is the optional "hide breath holds" setting, on pages that include that switch. This page doesn't add a journal, a list of labels, or a health record.</p>
-<div class="btn-row"><a class="btn ghost" href="library.html">Library</a><a class="btn ghost" href="meditations.html">Breathing</a><a class="btn ghost" href="help.html">Helplines</a><a class="btn ghost" href="support.html">Website help</a></div>"""
+<div class="btn-row"><a class="btn ghost" href="library.html">Library</a><a class="btn ghost" href="meditations.html">Breathing</a><a class="btn ghost" href="help.html">Helplines</a><a class="btn ghost" href="families.html">Family and supporters</a><a class="btn ghost" href="hard-moments.html">Hard moments</a><a class="btn ghost" href="support.html">Website help</a></div>"""
     page("start-here.html", "start-here.html", "Start here – HomeCircle",
          "A plain-language first visit: what a first meeting is like, a link to official US meeting finders, and an optional four-week outline. Free, no account. HomeCircle does not host meetings.",
+         body)
+
+def build_families():
+    """US family page. Danger and family-violence lines come before any conversation tips."""
+    body = f"""<h1>Family and supporters</h1>
+<p class="lede">If someone you care about is drinking, using drugs, or gambling, you can use this page. It is support, not medical care. It is not a promise that a talk will go well.</p>
+<section id="danger" aria-labelledby="danger-h">
+<h2 id="danger-h">If someone is in danger right now</h2>
+<p>These lines come first. Read them before any conversation or boundary tips on this page.</p>
+<div class="btn-row">
+<a class="btn danger" href="tel:911">Call 911</a>
+<a class="btn" href="tel:18007997233">Call 1-800-799-7233</a>
+<a class="btn ghost" href="sms:88788&amp;body=START">Text START to 88788</a>
+<a class="btn" href="tel:988">Call 988</a>
+<a class="btn ghost" href="sms:988">Text 988</a>
+<a class="btn ghost" href="tel:18006624357">Call SAMHSA 1-800-662-4357</a>
+</div>
+<ul>
+<li><strong>911</strong> is for emergencies: police, fire, or ambulance. If a life is in danger, call <a href="tel:911">911</a>.</li>
+<li><strong>National Domestic Violence Hotline</strong>: call <a href="tel:18007997233">1-800-799-7233</a> or text START to <a href="sms:88788&amp;body=START">88788</a>. Free and confidential. If you are in immediate danger, call 911. Their own site is <a href="https://www.thehotline.org/" rel="noopener">thehotline.org</a>.</li>
+<li><strong>988</strong> is the Suicide &amp; Crisis Lifeline. Call or text <a href="tel:988">988</a> any time.</li>
+<li><strong>SAMHSA's National Helpline</strong> is <a href="tel:18006624357">1-800-662-4357</a>, for treatment referral and information. <a href="https://www.samhsa.gov/find-help/helplines/national-helpline" rel="noopener">samhsa.gov</a></li>
+<li><strong>Al-Anon</strong> is for people worried about someone else's drinking. Official site: <a href="https://al-anon.org/" rel="noopener">al-anon.org</a>.</li>
+<li><strong>Nar-Anon</strong> is for family and friends affected by someone else's drug use. Official site: <a href="https://nar-anon.org/" rel="noopener">nar-anon.org</a>.</li>
+</ul>
+<div class="notice"><strong>Don't confront someone while they are intoxicated or if you feel unsafe.</strong> Leave, call 911 if you need to, and talk when you are both safer and they are sober.</div>
+</section>
+<p class="note">{TRUST}</p>
+<h2>Starting a calm conversation</h2>
+<p>Pick a time when you are both sober, not in a rush, and not in front of other people if that would shame them. If you feel unsafe, skip this section and use the lines above.</p>
+<p>Say one thing you saw, and how it landed for you. Two sentences is enough. "I was scared when you did not come home last night" is clearer than a list of everything they have ever done.</p>
+<p>Ask one question, then leave a pause. "Do you want to tell me how this feels for you?" You can offer one next step: a helpline, <a href="meetings.html">a meeting finder</a>, or sitting with them while they call. You cannot take the step for them.</p>
+<p>If they get angry or go quiet, you can pause the talk. "I care about you. We can leave this here for today."</p>
+<h2>Setting a boundary</h2>
+<p>A boundary is what you will do. It is not a rule you invent for them. You might say, in your own words:</p>
+<ul>
+<li>"I will not lend money that might go to alcohol, drugs, or gambling."</li>
+<li>"I will not get in the car if you have been drinking or using."</li>
+<li>"I will leave the room if there is shouting."</li>
+</ul>
+<p>Say it once, when you are safe. You do not have to debate it. A boundary you do not keep turns into a suggestion. You are allowed to protect your sleep, your money, and anyone in your care.</p>
+<h2>Looking after yourself</h2>
+<p>You did not cause this, and you cannot fix it by being perfect. Eat, sleep, and talk to someone who is not in the middle of it: a friend, an Al-Anon meeting, or a helpline on this page.</p>
+<p>If you feel in danger, leave and call <a href="tel:911">911</a>. Your safety comes before the conversation. It is okay to take a day where you do not carry this. That is not giving up on them.</p>
+<p>For the person themselves, <a href="hard-moments.html">Hard moments</a> is a short guide to after work, a party, or a holiday. <a href="start-here.html">Start here</a> is the numbered path for a first meeting.</p>
+<p class="small">{E(L["gpLine"])} {E(L["notMedicalDevice"])} {E(L["notAffiliated"])}</p>"""
+    page("families.html", "", "Family and supporters – HomeCircle",
+         "For family and friends in the United States: 911, the National Domestic Violence Hotline, 988, SAMHSA, Al-Anon and Nar-Anon, then notes on a calm conversation, boundaries, and looking after yourself.",
+         body)
+
+def build_hard_moments():
+    """US situational guide. Any mention of cutting back or stopping sits with the withdrawal warning."""
+    body = f"""<h1>Hard moments</h1>
+<p class="lede">Some parts of a week are louder than others. This page is for three of them: after work, a social event, and a holiday. It is a practical note, not a lecture, and not medical advice.</p>
+<div class="notice" id="safety"><strong>If you are thinking about cutting back or stopping, talk with a doctor first.</strong> {WITHDRAWAL} This page can't tell you how to do that, and it won't give a day-by-day timeline. For treatment referrals, call <a href="tel:18006624357">SAMHSA's National Helpline, 1-800-662-4357</a>. If this is an emergency, call <a href="tel:911">911</a>. If you are in crisis, call or text <a href="tel:988">988</a>.</div>
+<p class="note">{TRUST}</p>
+<div class="btn-row">
+<a class="btn danger" href="tel:911">Call 911</a>
+<a class="btn" href="tel:988">Call 988</a>
+<a class="btn ghost" href="sms:988">Text 988</a>
+<a class="btn ghost" href="tel:18006624357">SAMHSA 1-800-662-4357</a>
+</div>
+<h2>After work</h2>
+<p>The hour after work is a common rough patch. You are tired, and the usual place on the way home is right there. Before you leave, pick the first thing you will do when you get in: a shower, a meal you actually sit down for, a call to someone steady, or the <a href="{item_href("breath-46")}">slow out-breath</a> on this site.</p>
+<p>If the urge shows up in the car or on the bus, you can pull over or step off, text one person, or call <a href="tel:988">988</a>. You do not have to sort out the whole night. The next hour is enough.</p>
+<h2>Social events and parties</h2>
+<p>You can go to a party and leave when you want. Eat before you arrive. Stand where you can reach the door. If you want something in your hand, choose a drink that is not alcohol. If someone presses you, "Not tonight" is a complete answer. You do not owe a story.</p>
+<p>If the room gets loud, step outside and breathe out slowly once. Then you can go back in, or you can go home. The <a href="support-now.html#ground">grounding exercise</a> on the support page works in a hallway.</p>
+<h2>Holidays</h2>
+<p>A holiday can put family, money, and old habits in the same room. You can skip one gathering. You can leave early. You can tell one person the hour that is usually hardest and ask them to expect a text.</p>
+<p>If the day goes badly, the next morning is still a new day. You do not have to explain your whole history at the table. If you are there for someone else, <a href="families.html">Family and supporters</a> keeps the danger lines at the top.</p>
+<p>When you want a meeting, <a href="meetings.html">Find a meeting</a> opens each group's own official finder. HomeCircle does not host meetings. <a href="start-here.html">Start here</a> is the longer first-visit path.</p>
+<p class="small">{E(L["gpLine"])} {E(L["notMedicalDevice"])} {E(L["notAffiliated"])}</p>"""
+    page("hard-moments.html", "", "Hard moments – HomeCircle",
+         "A practical United States guide for after-work urges, social events, and holidays, with 911, 988, and SAMHSA. Not medical advice.",
          body)
 
 # ---------- sitemap and robots ----------
@@ -1304,7 +1419,7 @@ def build_drive():
          body)
 
 
-build_home(); build_library(); build_steps(); build_meditations(); build_meetings(); build_help(); build_overdose(); build_drive(); build_support(); build_support_now(); build_start_here(); build_legal()
+build_home(); build_library(); build_steps(); build_meditations(); build_meetings(); build_help(); build_overdose(); build_drive(); build_support(); build_support_now(); build_start_here(); build_families(); build_hard_moments(); build_legal()
 for i in C["items"]:
     build_item(i)
 build_books()

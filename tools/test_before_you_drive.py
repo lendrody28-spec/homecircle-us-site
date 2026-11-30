@@ -121,6 +121,8 @@ nav = re.search(r"<header class=\"site-head\">.*?</header>", src, re.S)
 ok(nav and "before-you-drive.html" not in nav.group(0), "not in the main nav")
 # US badge and AU switch exist (site convention)
 ok("us-badge" in src and "homecircle.au" in src, "US badge and AU switch are present")
+for extra in ("families.html", "hard-moments.html"):
+    ok(Path(extra).is_file() and "before-you-drive.html" in Path(extra).read_text(), f"{extra} keeps the before-you-drive link")
 
 if fails:
     sys.exit(f"before-you-drive: {fails} failure(s)")

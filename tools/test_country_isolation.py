@@ -27,6 +27,7 @@ NZ_ONLY = (
     "0800 611 116",
     "0800611116",
     "privacy.org.nz",
+    "https://www.metservice.com/",
 )
 US_ONLY = (
     'href="tel:911"',
@@ -36,6 +37,7 @@ US_ONLY = (
     "1-800-MY-RESET",
     "1-800-662-4357",
     "My Health My Data",
+    "https://www.weather.gov/",
 )
 SKIP_US = {"before-you-drive.html", "health-data-request.html", "health-privacy.html", "overdose.html"}
 
@@ -152,6 +154,8 @@ expect = {
     "overdose.html": ("nz/help.html", None),
     "health-privacy.html": ("nz/privacy.html", None),
     "index.html": ("nz/index.html", "../index.html"),
+    "families.html": ("nz/families.html", "../families.html"),
+    "hard-moments.html": ("nz/hard-moments.html", "../hard-moments.html"),
 }
 for us_rel, (nz_href, back) in expect.items():
     raw = (ROOT / us_rel).read_text()
@@ -177,6 +181,65 @@ if "hc.country" in js or "hc.nz" in js:
 for number in ("911", "988", "111", "1737"):
     if number in js:
         bad(f"site.js: shared script contains {number}")
+if js.count('e.key === "Escape"') != 2:
+    bad("site.js: Escape bindings changed (menu close and breath stop only)")
+if "window.open" in js or "document.cookie" in js:
+    bad("site.js: opens a window or sets a cookie")
+if "location.replace" not in js or "data-quick-exit" not in js:
+    bad("site.js: Quick Exit does not use location.replace")
+qe_js = (ROOT / "assets" / "quick-exit.js").read_text()
+if "keydown" in qe_js or "Escape" in qe_js or "window.open" in qe_js:
+    bad("quick-exit.js: binds a key or opens a window")
+css = (ROOT / "assets" / "site.css").read_text()
+if ".help-pill:focus-visible{outline:3px solid #1A120E" not in css:
+    bad("site.css: Help pill focus ring is missing")
+
+NOTE = "Quick Exit leaves the page fast but does not clear browser history."
+TRUST = "Nothing you type is saved by HomeCircle — what you type stays on your screen and clears when you close this tab"
+for path in us_pages():
+    rel = path.relative_to(ROOT).as_posix()
+    raw = path.read_text()
+    body = raw.split("<body>", 1)[-1]
+    if 'href="https://www.weather.gov/"' not in raw or "data-quick-exit" not in raw or NOTE not in raw:
+        bad(f"{rel}: US Quick Exit link or note missing")
+    if "https://www.metservice.com/" in raw:
+        bad(f"{rel}: NZ weather exit on a US page")
+    i911 = body.find('href="tel:911"')
+    i988 = body.find('href="tel:988"')
+    iq = body.find("data-quick-exit")
+    if not (0 <= i911 < i988 < iq):
+        bad(f"{rel}: tel:911 and tel:988 are not before Quick Exit")
+    if "completely untraceable" in raw.lower():
+        bad(f"{rel}: claims the site is completely untraceable")
+for path in pages(nz_root):
+    rel = path.relative_to(ROOT).as_posix()
+    raw = path.read_text()
+    body = raw.split("<body>", 1)[-1]
+    if 'href="https://www.metservice.com/"' not in raw or "data-quick-exit" not in raw or NOTE not in raw:
+        bad(f"{rel}: NZ Quick Exit link or note missing")
+    if "weather.gov" in raw:
+        bad(f"{rel}: US weather exit on an NZ page")
+    i111 = body.find('href="tel:111"')
+    i1737 = body.find('href="tel:1737"')
+    iq = body.find("data-quick-exit")
+    if not (0 <= i111 < i1737 < iq):
+        bad(f"{rel}: tel:111 and tel:1737 are not before Quick Exit")
+    label = re.search(r'id="site-quick-exit"[^>]*aria-label="([^"]*)"', raw)
+    if not label or "Quick Exit" not in label.group(1):
+        bad(f"{rel}: Quick Exit accessible name drops the visible text")
+
+sm = (ROOT / "sitemap.xml").read_text()
+for loc in (
+    "https://homecirclerecovery.com/families.html",
+    "https://homecirclerecovery.com/hard-moments.html",
+    "https://homecirclerecovery.com/nz/families.html",
+    "https://homecirclerecovery.com/nz/hard-moments.html",
+):
+    if f"<loc>{loc}</loc>" not in sm:
+        bad(f"sitemap missing {loc}")
+for rel in ("start-here.html", "nz/start-here.html", "families.html", "nz/families.html", "hard-moments.html", "nz/hard-moments.html"):
+    if TRUST not in (ROOT / rel).read_text():
+        bad(f"{rel}: missing the trust line")
 
 if fails:
     print("\n".join("FAIL " + f for f in fails))

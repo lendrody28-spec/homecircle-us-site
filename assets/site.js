@@ -26,6 +26,17 @@
     dlg.addEventListener("close", function () { pill.focus(); });
   }
 
+  /* Site-wide Quick Exit. The control is a real link, so it still leaves if this script does not run.
+     With script, replace this history entry so Back does not return here. No key shortcut, no storage, no cookie. */
+  document.querySelectorAll("a[data-quick-exit]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var href = a.getAttribute("href");
+      if (!href) return;
+      e.preventDefault();
+      location.replace(a.href);
+    });
+  });
+
   /* Menu button (below the desktop breakpoint). The open panel is height-capped
      to the remaining viewport so short laptop windows and phones can scroll to
      the last item. Body scroll is locked only while the menu is open. */

@@ -73,6 +73,8 @@ if not any("gambl" in p.name for p in pages):
 for f in pages:
     rel = str(f.relative_to(ROOT))
     visible = without_details(strip_crisis_bar(f.read_text()))
+    if "weather.gov" in visible or "metservice.com" in visible:
+        failures.append(f"{f.relative_to(ROOT)}: Quick Exit leaked out of the crisis bar into the body check")
     if not has_visible_tel_button(visible):
         failures.append(
             f"{rel}: missing a body tel: button labelled {LABEL!r}, visible without opening a disclosure"
@@ -107,6 +109,8 @@ for f in nz_gambling_pages():
         nz_failures.append(f"{f.relative_to(ROOT)} is missing")
         continue
     visible = without_details(strip_crisis_bar(f.read_text()))
+    if "weather.gov" in visible or "metservice.com" in visible:
+        nz_failures.append(f"{f.relative_to(ROOT)}: Quick Exit leaked out of the crisis bar into the body check")
     if NZ_LABEL not in visible or NZ_TEL not in visible:
         nz_failures.append(f"{f.relative_to(ROOT)}: missing a visible {NZ_LABEL} tel: button")
     if NZ_SMS not in visible:
