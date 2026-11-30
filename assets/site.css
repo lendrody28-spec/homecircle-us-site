@@ -342,8 +342,25 @@ details.more p{margin:4px 0 0;font-size:16px}
 }
 
 /* HomeCircle US label, copied from the AU badge on homecircle.au */
-.us-badge{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 7px;border-radius:999px;background:var(--sage);border:1px solid var(--sage-d);color:var(--ink);font:700 12px/1.3 var(--sans);letter-spacing:.6px;position:relative;top:-3px}
-@media (max-width:420px){.us-badge{display:table;margin:2px 0 0;top:0;padding:1px 6px;font-size:11px}}
+.us-badge,.nz-badge{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 7px;border-radius:999px;background:var(--sage);border:1px solid var(--sage-d);color:var(--ink);font:700 12px/1.3 var(--sans);letter-spacing:.6px;position:relative;top:-3px}
+@media (max-width:420px){.us-badge,.nz-badge{display:table;margin:2px 0 0;top:0;padding:1px 6px;font-size:11px}}
+/* Country switcher: plain links, no cookies. Sits above the crisis bar and stays visible at 320px. */
+.country-switch{position:relative;z-index:35;background:#fff;border-bottom:1px solid var(--line);font-size:15px}
+.country-switch .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-top:4px;padding-bottom:4px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(140px, env(safe-area-inset-right, 0px))}
+.country-switch-label{font-weight:800;color:var(--ink);margin-right:2px}
+.country-switch a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px;border-radius:999px;border:2px solid var(--ink);text-decoration:none;font-weight:700;color:var(--ink);line-height:1.2}
+.country-switch a:hover,.country-switch a:focus-visible{background:var(--ink);color:#fff}
+.country-switch a[aria-current="page"]{background:var(--ink);color:#fff}
+.country-ext{font-weight:600;font-size:12px;opacity:.85}
+.cb-frame{flex-basis:100%;margin:0;font-size:15px;font-weight:700;line-height:1.35;color:var(--danger)}
+.cb-btn.cb-911,.cb-btn.cb-emergency{background:var(--danger);border-color:var(--danger);color:#fff}
+.cb-btn.cb-911:hover,.cb-btn.cb-911:focus-visible,.cb-btn.cb-emergency:hover,.cb-btn.cb-emergency:focus-visible{background:var(--danger-d);border-color:var(--danger-d);color:#fff}
+@media (max-width:480px){
+  .country-switch{font-size:14px}
+  .country-switch .wrap{padding-right:max(10px, env(safe-area-inset-right, 0px));padding-left:max(10px, env(safe-area-inset-left, 0px))}
+  .country-switch a{padding:4px 10px}
+  .cb-frame{font-size:14px}
+}
 /* Plain same-tab switch to the Australian site. Lives in the header, below the crisis bar. */
 .region-switch{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;font-size:13px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:2px;line-height:1.3;max-width:100%;overflow-wrap:anywhere;flex:0 1 auto}
 .region-switch-header{flex-shrink:0;white-space:nowrap}
@@ -358,4 +375,4 @@ details.more p{margin:4px 0 0;font-size:16px}
 /* Visible focus on every control: a dark ring with a white edge, so it shows on cream, white, sage and red. */
 /* Ink (#0D6968) is only 2.67:1 on the focused Help pill (#EE8C74). --text (#24302E) is 5.62:1 on that pill and 12.65:1 on cream. */
 :focus-visible{outline:3px solid var(--text);outline-offset:3px;box-shadow:0 0 0 3px #fff;border-radius:6px}
-.emergency-card :focus-visible,.btn.danger:focus-visible,.cb-btn.cb-911:focus-visible{outline-color:#fff;box-shadow:0 0 0 3px var(--text)}
+.emergency-card :focus-visible,.btn.danger:focus-visible,.cb-btn.cb-911:focus-visible,.cb-btn.cb-emergency:focus-visible{outline-color:#fff;box-shadow:0 0 0 3px var(--text)}

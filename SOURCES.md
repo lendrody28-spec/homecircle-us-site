@@ -36,3 +36,21 @@
 | SMART Recovery | Official SMARTfinder (in-person and online) | https://meetings.smartrecovery.org/ | HTTP 200 (redirects to /meetings/) |
 
 Not used: https://al-anon.org/newcomers/find-a-meeting/ (HTTP 404). Sex Addicts Anonymous has an official finder at https://saa-recovery.org/meetings/ but was not a listed candidate; PAA already has an official calendar and is named on the site.
+
+## New Zealand section (`/nz/`), checked 28 November 2026
+
+Numbers and hours below are the ones used on `/nz` only. Lifeline Aotearoa's hours notice (6 November 2025, 7:00am to midnight, seven days, including TAUTOKO and text 4357) was still the published hours statement on 30 November 2026. Do not describe that line as 24/7. 1737 is not a crisis team. No youth Alcohol Drug Helpline number is listed, because official directories disagree. Gamblers Anonymous uses the international finder in the table below only.
+
+| Item | What's shown | Source |
+|---|---|---|
+| 111 | Emergency: Police, Fire or Ambulance. Free, including mobiles out of credit | https://www.police.govt.nz/call-111 |
+| 1737 Need to Talk? | Call or text 1737, 24 hours. Not a crisis team | https://www.1737.org.nz/how-1737-works |
+| Lifeline Aotearoa | 0800 543 354; text HELP to 4357; 7:00am–midnight | https://www.lifeline.org.nz/services/lifeline-helpline and the 6 November 2025 hours notice |
+| TAUTOKO | 0508 828 865; same hours notice | https://www.lifeline.org.nz/services/suicide-crisis-helpline |
+| Healthline | 0800 611 116, 24 hours, health advice | https://www.healthnz.govt.nz/online-phone-healthcare/healthline |
+| Alcohol Drug Helpline | 0800 787 797; text 8681; 24 hours | https://alcoholdrughelp.org.nz/ |
+| Gambling Helpline | 0800 654 655; text 8006 | https://gamblinghelpline.co.nz/about |
+| AA NZ meetings | aa.org.nz finder; helpline 0800 229 6757 belongs to AA | https://aa.org.nz/meetings/ |
+| NA NZ meetings | nzna.org; phoneline 0800 628 632 belongs to NA | https://nzna.org/meetings/ |
+| Al-Anon NZ | Official meetings page | https://al-anon.org.nz/al-anon-meetings/ |
+| Gamblers Anonymous | International finder only | https://gamblersanonymous.org/find-a-meeting/ |

@@ -85,3 +85,35 @@ for f in pages:
 if failures:
     sys.exit("gambling helpline body buttons:\n  " + "\n  ".join(failures))
 print("ok: help.html and gambling pages show Call or text 1-800-MY-RESET as tel: and sms: buttons")
+
+# New Zealand: Gambling Helpline 0800 654 655 and text 8006. Never the fake .org.nz host.
+NZ_LABEL = "Call 0800 654 655"
+NZ_TEL = "tel:0800654655"
+NZ_SMS = "sms:8006"
+FAKE = "gamblersanonymous.org.nz"
+nz_failures = []
+# The ban is on the published site. Test and generator source may name the host in order to reject it.
+for f in list(ROOT.glob("*.html")) + list(ROOT.glob("nz/**/*.html")) + list((ROOT / "assets").glob("*.js")) + list((ROOT / "assets").glob("*.css")) + [ROOT / "sitemap.xml", ROOT / "robots.txt"]:
+    if not f.is_file():
+        continue
+    if FAKE in f.read_text(errors="ignore"):
+        nz_failures.append(f"{f.relative_to(ROOT)}: links {FAKE}")
+
+def nz_gambling_pages():
+    return [ROOT / "nz/help.html", ROOT / "nz/library/gamblers-anonymous.html", ROOT / "nz/meetings.html"]
+
+for f in nz_gambling_pages():
+    if not f.is_file():
+        nz_failures.append(f"{f.relative_to(ROOT)} is missing")
+        continue
+    visible = without_details(strip_crisis_bar(f.read_text()))
+    if NZ_LABEL not in visible or NZ_TEL not in visible:
+        nz_failures.append(f"{f.relative_to(ROOT)}: missing a visible {NZ_LABEL} tel: button")
+    if NZ_SMS not in visible:
+        nz_failures.append(f"{f.relative_to(ROOT)}: missing a visible sms: link to 8006")
+    if "1-800-MY-RESET" in visible or "tel:+18006973738" in visible:
+        nz_failures.append(f"{f.relative_to(ROOT)}: US gambling helpline on an NZ page")
+
+if nz_failures:
+    sys.exit("NZ gambling helpline:\n  " + "\n  ".join(nz_failures))
+print("ok: NZ help, meetings and GA pages show 0800 654 655 and text 8006, and not the fake .org.nz host")

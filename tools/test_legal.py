@@ -148,5 +148,80 @@ for name in ("library/urge-surfing.html", "library/urge-surfing-meditation.html"
     if STUDY not in text_of((ROOT / name).read_text()):
         bad(f"{name}: missing the longer-program sentence")
 
-print(f"{len(PAGES)} pages checked, {fail} failure(s)")
+# New Zealand section. Own privacy and terms. No Washington My Health My Data text.
+NZ_PAGES = sorted((ROOT / "nz").rglob("*.html"))
+CGA = "Nothing in these terms limits any rights you may have under New Zealand consumer law that cannot be excluded."
+if not NZ_PAGES:
+    bad("no /nz pages")
+for path in NZ_PAGES:
+    rel = path.relative_to(ROOT).as_posix()
+    raw = path.read_text()
+    if re.search(r"kai", raw, re.I):
+        bad(f"{rel}: mentions Kai")
+    for banned in ("My Health My Data", "RCW 19.373", "health-privacy.html", "Washington", "gamblersanonymous.org.nz", "24/7", "apps.apple.com"):
+        if banned in raw:
+            bad(f"{rel}: banned on NZ pages: {banned}")
+    if "Luke Endrody" not in raw or "ABN 53 687 374 897" not in raw or "support@homecircle.au" not in raw:
+        bad(f"{rel}: operator or support email")
+    if "Queensland" not in raw:
+        bad(f"{rel}: Queensland operator")
+
+nz_privacy = main_text((ROOT / "nz/privacy.html").read_text())
+for snippet in (
+    "Privacy Act 2020",
+    "Ask Luke in writing first",
+    "Office of the Privacy Commissioner",
+    "Information does leave New Zealand",
+    "ImprovMX to Gmail",
+    "within 90 days after our last reply",
+    "IP address, the page URL, and the time",
+    "Luke does not see or control those logs",
+    'the "hide breath holds" setting',
+    "no tracking cookies",
+    "18 and over",
+    "ABN 53 687 374 897",
+):
+    if snippet not in nz_privacy:
+        bad(f"nz/privacy.html missing: {snippet[:70]}")
+nz_priv_raw = (ROOT / "nz/privacy.html").read_text()
+if 'href="https://www.privacy.org.nz/"' not in nz_priv_raw:
+    bad("nz/privacy.html: Office of the Privacy Commissioner link")
+if "no data leaves" in nz_priv_raw:
+    bad("nz/privacy.html claims no data leaves New Zealand")
+
+nz_terms = main_text((ROOT / "nz/terms.html").read_text())
+for snippet in (
+    CGA,
+    "These terms are governed by the laws of Queensland, Australia.",
+    "You must be 18 or older to use HomeCircle.",
+    "It is not medical advice, not a diagnosis, and not treatment.",
+    "HomeCircle does not host meetings.",
+    "No New Zealand iOS app is available.",
+    "SMART Recovery",
+    "not a crisis line",
+):
+    if snippet not in nz_terms:
+        bad(f"nz/terms.html missing: {snippet[:70]}")
+
+for name in ("nz/help.html", "nz/support-now.html", "nz/start-here.html"):
+    body = main_text((ROOT / name).read_text())
+    for snippet in (
+        "1737 is not a crisis team",
+        "not a mental health service for people with severe mental illness or psychological distress",
+        "0800 543 354",
+        "7:00am to midnight",
+        "0508 828 865",
+        "0800 611 116",
+        "0800 787 797",
+        "Call 111",
+    ):
+        if snippet not in body and snippet not in (ROOT / name).read_text():
+            bad(f"{name} missing: {snippet}")
+start = main_text((ROOT / "nz/start-here.html").read_text())
+if "benzodiazepines" not in start or "0800 611 116" not in start or "call 111" not in start.lower():
+    bad("nz/start-here.html: withdrawal banner must name 111 and Healthline")
+if "SAMHSA" in start or "988" in start:
+    bad("nz/start-here.html: US crisis line in the body")
+
+print(f"{len(PAGES)} US pages and {len(NZ_PAGES)} NZ pages checked, {fail} failure(s)")
 sys.exit(1 if fail else 0)
