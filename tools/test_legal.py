@@ -223,5 +223,54 @@ if "benzodiazepines" not in start or "0800 611 116" not in start or "call 111" n
 if "SAMHSA" in start or "988" in start:
     bad("nz/start-here.html: US crisis line in the body")
 
+def main_of(rel):
+    return (ROOT / rel).read_text().split("<main", 1)[1].split("</main>", 1)[0]
+
+for rel in ("start-here.html", "nz/start-here.html"):
+    body = main_of(rel)
+    steps = ["Safety first", "A calm tool", "A first meeting", "Official meeting finders", "Family and supporters"]
+    pos = 0
+    for step in steps:
+        nxt = body.find(step, pos)
+        if nxt < 0:
+            bad(f"{rel}: numbered path missing {step}")
+            break
+        pos = nxt
+    if body.count('<li><h3>') < 4 or body.count('<li><h3>') > 6:
+        bad(f"{rel}: numbered path should be 4 to 6 steps")
+    if 'href="families.html"' not in body:
+        bad(f"{rel}: fork does not link to the family page")
+
+us_fam = main_of("families.html")
+talk = us_fam.find("Starting a calm conversation")
+for bit in ("tel:911", "1-800-799-7233", "sms:88788", "START", "tel:988", "1-800-662-4357", "https://al-anon.org/", "https://nar-anon.org/", "Don't confront someone while they are intoxicated or if you feel unsafe."):
+    at = us_fam.find(bit)
+    if at < 0 or talk < 0 or at > talk:
+        bad(f"families.html: {bit} is not above the conversation tips")
+nz_fam = main_of("nz/families.html")
+nz_talk = nz_fam.find("Starting a calm conversation")
+for bit in ("tel:111", "0800 733 843", "tel:0800733843", "0800 456 450", "tel:0800456450", "1737 is not a crisis team", "not a mental health service for people with severe mental illness or psychological distress", "0800 543 354", "sms:4357", "HELP", "7:00am to midnight, seven days", "0800 787 797", "sms:8681", "https://al-anon.org.nz/", "Don't confront someone while they are intoxicated or if you feel unsafe."):
+    at = nz_fam.find(bit)
+    if at < 0 or nz_talk < 0 or at > nz_talk:
+        bad(f"nz/families.html: {bit} is not above the conversation tips")
+if re.search(r"youth", nz_fam, re.I):
+    bad("nz/families.html: youth line should be omitted")
+
+for rel, banned in (("hard-moments.html", ("tel:111", "1737", "metservice.com")), ("nz/hard-moments.html", ("tel:911", "tel:988", "SAMHSA", "weather.gov"))):
+    raw = (ROOT / rel).read_text()
+    body = main_of(rel)
+    for heading in ("After work", "Social events and parties", "Holidays"):
+        if heading not in body:
+            bad(f"{rel}: missing {heading}")
+    cut = body.find("cutting back or stopping")
+    warn = body.find("suddenly without a doctor", cut if cut >= 0 else 0)
+    if cut < 0 or warn < 0 or warn - cut > 500:
+        bad(f"{rel}: cutting back or stopping is not paired with the withdrawal warning")
+    for bit in banned:
+        if bit in raw:
+            bad(f"{rel}: other-region token {bit}")
+if "7:00am to midnight, seven days" not in main_of("nz/hard-moments.html") or "1737 is not a crisis team" not in main_of("nz/hard-moments.html"):
+    bad("nz/hard-moments.html: Lifeline hours or 1737 caveat missing")
+
 print(f"{len(PAGES)} US pages and {len(NZ_PAGES)} NZ pages checked, {fail} failure(s)")
 sys.exit(1 if fail else 0)
