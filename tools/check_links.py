@@ -4,7 +4,7 @@ import re, glob, os, sys, json, urllib.parse
 from html.parser import HTMLParser
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(root)
-pages = sorted(glob.glob("*.html") + glob.glob("library/*.html"))
+pages = sorted(glob.glob("*.html") + glob.glob("library/*.html") + glob.glob("nz/*.html") + glob.glob("nz/library/*.html"))
 ids, refs, ext = {}, [], set()
 class P(HTMLParser):
     def __init__(s, f): super().__init__(); s.f = f; ids[f] = set()

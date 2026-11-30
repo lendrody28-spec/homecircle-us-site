@@ -3,7 +3,7 @@
 iOS app source by extract_app_content.py) and events.json. Run from the repo root:
   python3 tools/build.py
 """
-import json, html, re, datetime, pathlib
+import json, html, os, re, datetime, pathlib, copy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 C = json.loads((ROOT / "tools" / "app-content.json").read_text())
@@ -88,6 +88,8 @@ US_SITE_PATHS = {
     'health-privacy.html',
     'help.html',
     'index.html',
+    'start-here.html',
+    'support-now.html',
     'library.html',
     'library/24-hour-plan.html',
     'library/4-7-8-breathing.html',
@@ -117,23 +119,113 @@ US_SITE_PATHS = {
     'twelve-steps.html',
 }
 
+# NZ pages are a country section. No overdose, driving, or Washington health-privacy pages.
+NZ_SITE_PATHS = US_SITE_PATHS - {
+    'before-you-drive.html',
+    'health-data-request.html',
+    'health-privacy.html',
+    'overdose.html',
+}
+
 AU_ORIGIN = "https://homecircle.au"
 US_ORIGIN = "https://homecirclerecovery.com"
+US_FRAME = "US emergency: 911 — outside the US? Switch country or call your local emergency number"
+NZ_FRAME = "NZ emergency: 111 — outside New Zealand? Switch country or call your local emergency number"
+NZ_INDEPENDENCE = (
+    "HomeCircle is an independent directory and isn't affiliated with or endorsed by Alcoholics Anonymous, "
+    "Narcotics Anonymous, Gamblers Anonymous, Al-Anon, Nar-Anon, Porn Addicts Anonymous or SMART Recovery. "
+    "HomeCircle does not host meetings."
+)
+NZ_NO_APP = "No New Zealand iOS app is available."
+NZ_TRAUMA = "If focusing inward brings up distressing memories, open your eyes, ground yourself, and talk to your doctor or counsellor."
+CGA_SAVINGS = "Nothing in these terms limits any rights you may have under New Zealand consumer law that cannot be excluded."
+
+def section_rel(path):
+    return path[3:] if path.startswith("nz/") else path
+
+def prefixes(path):
+    """asset_r reaches the repo root. nav_r stays inside the country section."""
+    depth = path.count("/")
+    asset_r = "../" * depth
+    nav_depth = depth - 1 if path.startswith("nz/") else depth
+    return asset_r, "../" * nav_depth
+
+def rel_href(from_path, to_path):
+    from_dir = pathlib.PurePosixPath(from_path).parent.as_posix()
+    return os.path.relpath(to_path, from_dir if from_dir != "." else ".")
 
 def page_abs_url(origin, path):
-    return origin + "/" + ("" if path == "index.html" else path)
+    if path in ("index.html", ""):
+        return origin + "/"
+    if path == "nz/index.html":
+        return origin + "/nz/"
+    return origin + "/" + path
 
 def hreflang_tags(path):
-    """Alternate language tags for paths that exist on both sites. x-default is the AU URL."""
-    if path not in (AU_SITE_PATHS & US_SITE_PATHS):
-        return ""
-    au = page_abs_url(AU_ORIGIN, path)
-    us = page_abs_url(US_ORIGIN, path)
-    return (
-        f'<link rel="alternate" hreflang="en-AU" href="{au}">\n'
-        f'<link rel="alternate" hreflang="en-US" href="{us}">\n'
-        f'<link rel="alternate" hreflang="x-default" href="{au}">\n'
-    )
+    """en-US and en-NZ for pages that exist in each section. en-AU and x-default stay on the AU site when that page exists."""
+    rel = section_rel(path)
+    tags = []
+    if rel in US_SITE_PATHS:
+        tags.append(("en-US", page_abs_url(US_ORIGIN, rel)))
+    if rel in NZ_SITE_PATHS:
+        nz_path = "nz/index.html" if rel == "index.html" else "nz/" + rel
+        tags.append(("en-NZ", page_abs_url(US_ORIGIN, nz_path)))
+    if rel in AU_SITE_PATHS:
+        tags.append(("en-AU", page_abs_url(AU_ORIGIN, rel)))
+    if rel in AU_SITE_PATHS:
+        tags.append(("x-default", page_abs_url(AU_ORIGIN, rel)))
+    elif rel in US_SITE_PATHS:
+        tags.append(("x-default", page_abs_url(US_ORIGIN, rel)))
+    return "".join(f'<link rel="alternate" hreflang="{lang}" href="{href}">\n' for lang, href in tags)
+
+def with_country(title, country):
+    name = "New Zealand" if country == "nz" else "United States"
+    if "HomeCircle" in title:
+        return title.replace("HomeCircle", f"HomeCircle {name}", 1)
+    return f"{title} ({name})"
+
+def nz_plain(t):
+    """NZ spelling for shared library text. URLs are not passed through here."""
+    if not isinstance(t, str):
+        return t
+    t = (t.replace("counselors", "counsellors").replace("Counselors", "Counsellors")
+          .replace("counselor", "counsellor").replace("Counselor", "Counsellor")
+          .replace("counseling", "counselling").replace("Counseling", "Counselling"))
+    t = re.sub(r"\bprograms\b", "programmes", t)
+    t = re.sub(r"\bprogram\b", "programme", t)
+    t = re.sub(r"\bPrograms\b", "Programmes", t)
+    t = re.sub(r"\bProgram\b", "Programme", t)
+    return t
+
+def country_switcher(path):
+    """Plain links only. No cookies and no localStorage. Matching page, or the closest safe page."""
+    country = "nz" if path.startswith("nz/") else "us"
+    rel = section_rel(path)
+    if rel in NZ_SITE_PATHS:
+        nz_path = "nz/index.html" if rel == "index.html" else "nz/" + rel
+    elif rel in ("health-privacy.html", "health-data-request.html"):
+        nz_path = "nz/privacy.html"
+    elif rel == "overdose.html":
+        nz_path = "nz/help.html"
+    else:
+        nz_path = "nz/index.html"
+    us_path = rel if rel in US_SITE_PATHS else "index.html"
+    us_href = rel_href(path, us_path)
+    nz_href = rel_href(path, nz_path)
+    au = page_abs_url(AU_ORIGIN, rel) if rel in AU_SITE_PATHS else AU_ORIGIN + "/"
+
+    def link(href, label, current=False, external=False):
+        attrs = f' href="{E(href)}"'
+        if current:
+            attrs += ' aria-current="page"'
+        if external:
+            attrs += ' rel="noopener"'
+        return f"<a{attrs}>{label}</a>"
+
+    us = link(us_href, "United States", current=country == "us")
+    nz = link(nz_href, "New Zealand", current=country == "nz")
+    au_a = link(au, 'Australia <span class="country-ext">homecircle.au</span>', external=True)
+    return f"""<nav class="country-switch" id="country" aria-label="Country"><div class="wrap"><span class="country-switch-label">Country</span>{us}{nz}{au_a}</div></nav>"""
 HEALTH_PRIVACY = "health-privacy.html"
 # Email-based request and appeal route for the health data policy (WA RCW 19.373.040). DRAFT FOR HALE, 28 Nov 2026.
 DATA_REQUEST = "health-data-request.html"
@@ -163,17 +255,23 @@ def tel(line, label=None):
     return f'<a class="btn ghost" href="tel:{line["dial"]}">{E(label or "Call " + line["displayNumber"])}</a>'
 
 def canonical(path):
-    return SITE_URL + "/" + ("" if path == "index.html" else path)
+    if path == "index.html":
+        return SITE_URL + "/"
+    if path == "nz/index.html":
+        return SITE_URL + "/nz/"
+    return SITE_URL + "/" + path
 
 def head(title, desc, r, path):
+    country = "nz" if path.startswith("nz/") else "us"
+    lang = "en-NZ" if country == "nz" else "en-US"
     return f"""<!DOCTYPE html>
-<html lang="en-US" class="no-js">
+<html lang="{lang}" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>{E(title)}</title>
+<title>{E(with_country(title, country))}</title>
 <meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{canonical(path)}">
 {hreflang_tags(path)}<link rel="icon" href="{r}favicon.png" type="image/png">
@@ -183,14 +281,27 @@ def head(title, desc, r, path):
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-{crisis_bar()}"""
+{country_switcher(path)}
+{crisis_bar(country)}"""
 
-def crisis_bar():
-    """Static crisis bar at the top of every page. Plain links: works with no JavaScript at all.
-    At 480px and under, SAMHSA and the gambling helpline sit in a no-JS <details> so the bar stays compact."""
+def crisis_bar(country="us"):
+    """Static crisis bar. Plain links: works with no JavaScript.
+    At 480px and under, the longer helplines sit in a no-JS <details> so the bar stays compact."""
+    if country == "nz":
+        drug = '<a class="cb-btn" href="tel:0800787797" aria-label="Call the Alcohol Drug Helpline, 0800 787 797">Alcohol Drug 0800 787 797</a>'
+        gam = '<a class="cb-btn" href="tel:0800654655" aria-label="Call the Gambling Helpline, 0800 654 655">Gambling 0800 654 655</a>'
+        life = '<a class="cb-btn" href="tel:0800543354" aria-label="Call Lifeline Aotearoa, 0800 543 354, 7:00am to midnight">Lifeline 0800 543 354</a>'
+        more = drug + gam + life
+        return f"""<div class="crisis-bar" role="region" aria-label="New Zealand crisis lines"><div class="wrap"><p class="cb-frame">{NZ_FRAME}</p><strong class="cb-lead">Need help now?</strong>
+  <a class="cb-btn cb-emergency" href="tel:111">Call 111</a>
+  <a class="cb-btn" href="tel:1737" aria-label="Call 1737, Need to Talk? 1737 is not a crisis team">Call 1737</a>
+  <a class="cb-btn" href="sms:1737" aria-label="Text 1737, Need to Talk?">Text 1737</a>
+  <span class="cb-wide">{more}</span>
+  <details class="cb-more"><summary>More help lines</summary>{more}</details>
+</div></div>"""
     sam = '<a class="cb-btn" href="tel:18006624357" aria-label="Call SAMHSA\'s National Helpline, 1-800-662-4357">SAMHSA Helpline 1-800-662-4357</a>'
     gam = '<a class="cb-btn" href="tel:+18006973738" aria-label="Call or text 1-800-MY-RESET, National Problem Gambling Helpline, 1-800-697-3738">Gambling help 1-800-MY-RESET</a>'
-    return f"""<div class="crisis-bar" role="region" aria-label="Crisis lines"><div class="wrap"><strong class="cb-lead">Need help now?</strong>
+    return f"""<div class="crisis-bar" role="region" aria-label="United States crisis lines"><div class="wrap"><p class="cb-frame">{US_FRAME}</p><strong class="cb-lead">Need help now?</strong>
   <a class="cb-btn cb-911" href="tel:911">Call 911</a>
   <a class="cb-btn" href="tel:988" aria-label="Call 988, Suicide and Crisis Lifeline">Call 988</a>
   <a class="cb-btn" href="sms:988" aria-label="Text 988, Suicide and Crisis Lifeline">Text 988</a>
@@ -198,19 +309,62 @@ def crisis_bar():
   <details class="cb-more"><summary>More help lines</summary>{sam}{gam}</details>
 </div></div>"""
 
-def header(active, r):
-    lis = "".join(f'<li><a href="{r}{h}"{" aria-current=\"page\"" if h == active else ""}>{E(t)}</a></li>' for h, t in PAGES)
+def header(active, nav_r, asset_r, country="us"):
+    lis = "".join(f'<li><a href="{nav_r}{h}"{" aria-current=\"page\"" if h == active else ""}>{E(t)}</a></li>' for h, t in PAGES)
+    if country == "nz":
+        badge = '<span class="nz-badge" title="HomeCircle New Zealand"><span class="sr-only">, New Zealand</span><span aria-hidden="true">NZ</span></span>'
+        hint = "Opens Call 111 and New Zealand helplines."
+        label = "Get help now"
+    else:
+        badge = '<span class="us-badge" title="HomeCircle US"><span class="sr-only">, United States</span><span aria-hidden="true">US</span></span>'
+        hint = C["crisis"]["accessibilityHint"]
+        label = C["crisis"]["accessibilityLabel"]
     return f"""
 <header class="site-head"><div class="wrap">
-  <a class="brand" href="{r}index.html"><img src="{r}assets/logo-96.png" alt="" width="46" height="46"><span><b>HomeCircle</b><span class="us-badge" title="HomeCircle US"><span class="sr-only">, United States</span><span aria-hidden="true">US</span></span><small>Support for your recovery journey</small></span></a>
-  <a class="region-switch region-switch-header" href="https://homecircle.au/">In Australia? Go to HomeCircle AU</a>
+  <a class="brand" href="{nav_r}index.html"><img src="{asset_r}assets/logo-96.png" alt="" width="46" height="46"><span><b>HomeCircle</b>{badge}<small>Support for your recovery journey</small></span></a>
   <button class="btn ghost menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" hidden>Menu</button>
-  <nav class="nav" id="site-nav" aria-label="Main"><ul>{lis}<li class="region-switch-item"><a class="region-switch region-switch-menu" href="https://homecircle.au/">In Australia? Go to HomeCircle AU</a></li></ul></nav>
+  <nav class="nav" id="site-nav" aria-label="Main"><ul>{lis}</ul></nav>
 </div></header>
-<a class="help-pill" id="help-pill" href="{r}help.html#now" aria-label="{E(C["crisis"]["accessibilityLabel"])}" aria-describedby="help-pill-hint" aria-controls="help-dialog">{HEART}<span aria-hidden="true">Help</span></a>
-<span class="sr-only" id="help-pill-hint">{E(C["crisis"]["accessibilityHint"])}</span>"""
+<a class="help-pill" id="help-pill" href="{nav_r}help.html#now" aria-label="{E(label)}" aria-describedby="help-pill-hint" aria-controls="help-dialog">{HEART}<span aria-hidden="true">Help</span></a>
+<span class="sr-only" id="help-pill-hint">{E(hint)}</span>"""
 
-def footer(r):
+def footer(nav_r, country="us"):
+    if country == "nz":
+        return f"""
+<footer class="site-foot"><div class="wrap cols">
+  <div>
+    <h2>HomeCircle</h2>
+    <p>Support for your recovery journey in Aotearoa New Zealand. Free, with no accounts, no sign-in, no tracking cookies, no ads, no trackers and no analytics. {NZ_NO_APP}</p>
+    <p>{E(L["gpLine"])} {E(L["notMedicalDevice"])} In an emergency in New Zealand call <a href="tel:111">111</a>.</p>
+    <p>{NZ_INDEPENDENCE}</p>
+    <p>For people 18 and over.</p>
+  </div>
+  <div><h2>Explore</h2><ul>{"".join(f'<li><a href="{nav_r}{h}">{E(t)}</a></li>' for h, t in PAGES)}</ul></div>
+  <div><h2>About</h2><ul>
+    <li><a href="{nav_r}{PRIVACY}">Privacy Policy</a></li>
+    <li><a href="{nav_r}{TERMS}">Terms of Use</a></li>
+    <li><a href="{nav_r}support.html#website">About this website</a></li>
+    <li><a href="mailto:support@homecircle.au">Contact</a></li>
+    <li><a href="mailto:{L["supportEmail"]}">{L["supportEmail"]}</a> (not a crisis line)</li>
+  </ul><p class="small">The only thing saved in this browser is the "hide breath holds" setting. GitHub Pages, in the United States, logs the IP address, the page URL and the time. Luke does not see or control those logs. <a href="{nav_r}{PRIVACY}">Privacy Policy</a> · <a href="{nav_r}{TERMS}">Terms of Use</a></p></div>
+</div><div class="wrap"><p class="fine-print">© 2026 {E(L["owner"])} (sole trader), {E(L["ownerPlace"])}. ABN 53 687 374 897. This section is for people in New Zealand.</p></div></footer>
+<dialog class="help" id="help-dialog" aria-labelledby="help-title">
+  <div class="help-in">
+    <button class="close-x" type="button" data-close aria-label="Close">×</button>
+    <h2 id="help-title">Get help now</h2>
+    <ul class="help-lines">
+      <li><a class="first" href="tel:111">Call 111<small>If a life is in danger. Police, fire or ambulance.</small></a></li>
+      <li><a class="second" href="tel:1737">Call 1737<small>Need to talk, any time. 1737 is not a crisis team. You can also text 1737.</small></a></li>
+    </ul>
+    <p>Lifeline Aotearoa, 0800 543 354, is open from 7:00am to midnight. If a life is in danger, call 111.</p>
+    <a class="btn ghost wide" href="{nav_r}support-now.html">I need support now</a>
+    <a class="btn ghost wide" href="{nav_r}help.html">More helplines on the Help page</a>
+    <button class="btn ghost wide plain" type="button" data-close>Close</button>
+  </div>
+</dialog>
+</body>
+</html>
+"""
     s_ = C["crisis"]
     return f"""
 <footer class="site-foot"><div class="wrap cols">
@@ -220,16 +374,16 @@ def footer(r):
     <p>{E(L["gpLine"])} {E(L["notMedicalDevice"])} In an emergency call <a href="tel:911">911</a>. Call or text <a href="tel:988">988</a> for the Suicide &amp; Crisis Lifeline.</p>
     <p>{E(L["notAffiliated"])}</p>
   </div>
-  <div><h2>Explore</h2><ul>{"".join(f'<li><a href="{r}{h}">{E(t)}</a></li>' for h, t in PAGES)}<li><a href="{r}before-you-drive.html">Before you drive</a></li></ul></div>
+  <div><h2>Explore</h2><ul>{"".join(f'<li><a href="{nav_r}{h}">{E(t)}</a></li>' for h, t in PAGES)}<li><a href="{nav_r}before-you-drive.html">Before you drive</a></li></ul></div>
   <div><h2>About</h2><ul>
-    <li><a href="{r}{PRIVACY}">Privacy Policy</a></li>
-    <li><a href="{r}{TERMS}">Terms of Use</a></li>
-    <li><a href="{r}{HEALTH_PRIVACY}">Consumer Health Data Privacy Policy</a></li>
-    <li><a href="{r}{DATA_REQUEST}">Health data requests and appeals</a></li>
-    <li><a href="{r}support.html#website">About this website</a></li>
+    <li><a href="{nav_r}{PRIVACY}">Privacy Policy</a></li>
+    <li><a href="{nav_r}{TERMS}">Terms of Use</a></li>
+    <li><a href="{nav_r}{HEALTH_PRIVACY}">Consumer Health Data Privacy Policy</a></li>
+    <li><a href="{nav_r}{DATA_REQUEST}">Health data requests and appeals</a></li>
+    <li><a href="{nav_r}support.html#website">About this website</a></li>
     <li><a href="mailto:support@homecircle.au">Contact</a></li>
     <li><a href="mailto:{L["supportEmail"]}">{L["supportEmail"]}</a> (not a crisis line)</li>
-  </ul><p class="small">{E(BROWSER_ONLY)} <a href="{r}{PRIVACY}">Privacy Policy</a> · <a href="{r}{HEALTH_PRIVACY}">Consumer Health Data Privacy Policy</a> · <a href="{r}{TERMS}">Terms of Use</a></p></div>
+  </ul><p class="small">{E(BROWSER_ONLY)} <a href="{nav_r}{PRIVACY}">Privacy Policy</a> · <a href="{nav_r}{HEALTH_PRIVACY}">Consumer Health Data Privacy Policy</a> · <a href="{nav_r}{TERMS}">Terms of Use</a></p></div>
 </div><div class="wrap"><p class="fine-print">© 2026 {E(L["owner"])} (sole trader), {E(L["ownerPlace"])}. ABN 53 687 374 897.</p></div></footer>
 <dialog class="help" id="help-dialog" aria-labelledby="help-title">
   <div class="help-in">
@@ -240,8 +394,8 @@ def footer(r):
       <li><a class="second" href="tel:988">Call 988<small>Suicide &amp; Crisis Lifeline, 24/7. You can also text 988.</small></a></li>
     </ul>
     <p>{E(s_["sheetIntro"])}</p>
-    <a class="btn ghost wide" href="{r}support-now.html">I need support now</a>
-    <a class="btn ghost wide" href="{r}help.html">More helplines on the Help page</a>
+    <a class="btn ghost wide" href="{nav_r}support-now.html">I need support now</a>
+    <a class="btn ghost wide" href="{nav_r}help.html">More helplines on the Help page</a>
     <button class="btn ghost wide plain" type="button" data-close>Close</button>
   </div>
 </dialog>
@@ -250,9 +404,10 @@ def footer(r):
 """
 
 def page(path, active, title, desc, body):
-    r = "../" * path.count("/")
+    asset_r, nav_r = prefixes(path)
+    country = "nz" if path.startswith("nz/") else "us"
     BUILT.append(path)
-    out = head(title, desc, r, path) + header(active, r) + f'\n<main id="main"><div class="wrap">\n{body}\n</div></main>' + footer(r)
+    out = head(title, desc, asset_r, path) + header(active, nav_r, asset_r, country) + f'\n<main id="main"><div class="wrap">\n{body}\n</div></main>' + footer(nav_r, country)
     (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
     (ROOT / path).write_text(out)
 
@@ -273,7 +428,9 @@ def src_list(links, heading="Sources"):
 def stat_card(s):
     return f'<div class="stat"><p>{E(s["text"])}</p><a href="{E(s["sourceURL"])}" rel="noopener">Source: {E(s["sourceTitle"])}</a></div>'
 
-def aside(r):
+def aside(r, country="us"):
+    if country == "nz":
+        return f"""<aside><div class="card sage"><h3>Need help now?</h3><p>If you or someone else is in danger, call <a href="tel:111">111</a>. You can call or text <a href="tel:1737">1737</a> any time. 1737 is not a crisis team. Lifeline Aotearoa is <a href="tel:0800543354">0800 543 354</a>, from 7:00am to midnight.</p><p class="small">{E(L["gpLine"])}</p><p><a href="{r}help.html">All helplines</a></p></div></aside>"""
     return f"""<aside><div class="card sage"><h3>Need help now?</h3><p>If you or someone else is in danger, call <a href="tel:911">911</a>. The 988 Suicide &amp; Crisis Lifeline is there 24/7: call or text <a href="tel:988">988</a>.</p><p class="small">{E(L["gpLine"])}</p><p><a href="{r}help.html">All helplines</a></p></div></aside>"""
 
 # ---------- home ----------
@@ -362,14 +519,15 @@ def breath_widget(ids, r, default):
   </div>
 </div>"""
 
-def safety_notes(i):
+def safety_notes(i, country="us"):
     out = []
+    trauma = NZ_TRAUMA if country == "nz" else L["trauma"]
     if i["kind"] in ("breathing", "meditation"):
         out.append(f'<div class="note"><strong>Before you start.</strong> {E(L["beforeYouStart"])}</div>')
     if i.get("breathHold"):
         out.append(f'<div class="notice"><strong>Breath holds.</strong> {E(L["breathHold"])} The <a href="{item_href("breath-46", "../")}">slow out-breath</a> has no hold.</div>')
     if i.get("traumaSensitive"):
-        out.append(f'<div class="note">{E(L["trauma"])}</div>')
+        out.append(f'<div class="note">{E(trauma)}</div>')
     return "".join(out)
 
 def player(i, r):
@@ -385,44 +543,135 @@ def player(i, r):
 <div class="pcontrols btn-row" hidden><button class="btn ghost" type="button" data-prev>Back</button><button class="btn" type="button" data-play>Start</button><button class="btn ghost" type="button" data-next>Next</button><span class="count" data-pcount aria-hidden="true"></span></div>
 </section>"""
 
-def build_item(i):
-    path = item_href(i["id"])
-    r = "../"
-    hero = HERO.get(i["id"])
-    parts = [f'<p class="crumbs"><a href="../library.html">Library</a> › {E(i["category"].title() if i["category"] != "guide" else "Guides")}</p>',
-             f'<h1>{E(i["title"])}</h1><p class="lede">{E(web(i["summary"]))}</p>']
+def nz_item(i):
+    """A copy of a library item with New Zealand numbers, links and spelling. Does not change the US source."""
+    src = copy.deepcopy(i)
+    repl = {
+        "If the day includes danger, the plan is call 911.": "If the day includes danger, the plan is call 111.",
+        "If worry or panic is getting in the way of daily life, a doctor can help. You can call or text 988 any time. In an emergency call 911.": "If worry or panic is getting in the way of daily life, a doctor can help. You can call or text 1737 any time. 1737 is not a crisis team. In an emergency call 111.",
+        "The fellowship site is separate. If you need to talk today, call or text 988.": "The fellowship site is separate. If you need to talk today, call 111 in an emergency, or call or text 1737.",
+        "If you need to talk today, call or text 988. The 988 Lifeline is not run by a fellowship.": "If you need to talk today, call 111 in an emergency, or call or text 1737. 1737 is not a crisis team, and it is not run by a fellowship.",
+    }
+    src["summary"] = repl.get(src["summary"], src["summary"])
+    src["paragraphs"] = [repl.get(p, p) for p in src["paragraphs"]]
+    iid = src["id"]
+    if iid == "guide-stress":
+        src["phoneDial"] = "1737"
+        src["phoneDisplay"] = "1737"
+    elif iid == "fell-aa":
+        src["summary"] = "AA's own pages for Aotearoa New Zealand are on aa.org.nz. HomeCircle does not host the literature or the meetings."
+        src["paragraphs"] = [
+            "Alcoholics Anonymous in Aotearoa New Zealand lists its own meetings on aa.org.nz. HomeCircle does not copy fellowship literature and does not host meetings.",
+            "AA New Zealand's helpline is 0800 229 6757 (0800 AA WORKS). That number belongs to AA, not to HomeCircle.",
+            NZ_INDEPENDENCE,
+            "Groups decide their own format. Meeting times change, so check aa.org.nz before you go.",
+        ]
+        src["links"] = [
+            {"title": "Find an A.A. meeting in Aotearoa New Zealand", "url": "https://aa.org.nz/meetings/"},
+            {"title": "A.A. meetings and the AA NZ helpline", "url": "https://aa.org.nz/a-a-meetings/"},
+            {"title": "A.A. World Services (aa.org)", "url": "https://www.aa.org/"},
+        ]
+        src["phoneDial"] = "08002296757"
+        src["phoneDisplay"] = "0800 229 6757"
+    elif iid == "fell-na":
+        src["summary"] = "NA Aotearoa New Zealand's own pages are on nzna.org. HomeCircle does not host the literature or the meetings."
+        src["paragraphs"] = [
+            "Narcotics Anonymous in Aotearoa New Zealand lists meetings on nzna.org. HomeCircle does not copy fellowship literature and does not host meetings.",
+            "NA New Zealand's phoneline is 0800 628 632 (0800 NA TODAY). If you leave a message, NA says it aims to contact you within 24 hours. That number belongs to NA, not to HomeCircle.",
+            NZ_INDEPENDENCE,
+        ]
+        src["links"] = [
+            {"title": "Meetings in Aotearoa NZ (nzna.org)", "url": "https://nzna.org/meetings/"},
+            {"title": "NA meeting finder", "url": "https://nzna.org/meeting-finder"},
+            {"title": "Your first NA meeting (on nzna.org)", "url": "https://nzna.org/your-first-na-meeting/"},
+        ]
+        src["phoneDial"] = "0800628632"
+        src["phoneDisplay"] = "0800 628 632"
+    elif iid == "fell-ga":
+        src["summary"] = "Gamblers Anonymous lists meetings on its international site. For gambling harm support in New Zealand, use the Gambling Helpline."
+        src["paragraphs"] = [
+            "Gamblers Anonymous is for people who think they might have a gambling problem. There are no dues or fees. HomeCircle does not host meetings.",
+            "Use the official international meeting finder, and the Gambling Helpline on 0800 654 655 or text 8006.",
+            NZ_INDEPENDENCE,
+        ]
+        src["links"] = [
+            {"title": "Gamblers Anonymous meeting finder", "url": "https://gamblersanonymous.org/find-a-meeting/"},
+            {"title": "Gambling Helpline", "url": "https://gamblinghelpline.co.nz/"},
+        ]
+        src["phoneDial"] = None
+        src["phoneDisplay"] = None
+    elif iid == "fell-pa":
+        src["summary"] = "The fellowship site is separate. If you need to talk today, call 111 in an emergency, or call or text 1737."
+        src["paragraphs"] = [
+            "If you need to talk today, call 111 in an emergency, or call or text 1737. 1737 is not a crisis team, and it is not run by a fellowship.",
+            "Porn Addicts Anonymous has its own site. HomeCircle does not host programme literature or meetings.",
+            NZ_INDEPENDENCE,
+        ]
+        src["links"] = [
+            {"title": "Porn Addicts Anonymous meetings", "url": "https://parec.org/meetings"},
+            {"title": "Porn Addicts Anonymous", "url": "https://www.pornaddictsanonymous.org/"},
+        ]
+        src["phoneDial"] = "1737"
+        src["phoneDisplay"] = "1737"
+    src["summary"] = nz_plain(src["summary"])
+    src["title"] = nz_plain(src["title"])
+    src["paragraphs"] = [nz_plain(p) for p in src["paragraphs"]]
+    for step in src.get("steps") or []:
+        step["title"] = nz_plain(step["title"])
+        step["cue"] = nz_plain(step["cue"])
+    return src
+
+def build_item(i, country="us"):
+    src = nz_item(i) if country == "nz" else i
+    say = (lambda t: nz_plain(web(t))) if country == "nz" else web
+    rel = item_href(src["id"])
+    path = ("nz/" + rel) if country == "nz" else rel
+    asset_r = "../" * path.count("/")
+    nav_r = "../"
+    hero = HERO.get(src["id"])
+    parts = [f'<p class="crumbs"><a href="../library.html">Library</a> › {E(src["category"].title() if src["category"] != "guide" else "Guides")}</p>',
+             f'<h1>{E(src["title"])}</h1><p class="lede">{E(say(src["summary"]))}</p>']
     main = []
     if hero:
-        main.append(f'<figure class="figure">{art_img(hero, r, eager=True)}</figure>')
-    main.append(safety_notes(i))
-    paras = "".join(f"<p>{E(web(p))}</p>" for p in i["paragraphs"])
-    if i["id"] == "med-scan":
+        main.append(f'<figure class="figure">{art_img(hero, asset_r, eager=True)}</figure>')
+    main.append(safety_notes(src, country))
+    paras = "".join(f"<p>{E(say(p))}</p>" for p in src["paragraphs"])
+    if src["id"] == "med-scan":
         main.append(f'<div class="card sage" id="bodyscan-optin" hidden><h2 class="mt0">Body scan is off until you choose it</h2><p>It walks attention through the body. Skip it if that doesn\'t feel right. Nothing is saved.</p><button class="btn" type="button">Show the body scan</button></div><div id="bodyscan-content"><h2 tabindex="-1">About this practice</h2>{paras}')
     else:
         main.append(f'<div>{paras}</div>')
-    if i["kind"] == "breathing" and i.get("breathHold"):
-        main.append(f'<div class="card sage" data-holds-hidden-note hidden><h2 class="mt0">Breath holds are hidden in this browser</h2><p>You chose to hide breath holds, or saved a health note that rules them out. Try the <a href="{item_href("breath-46", r)}">slow out-breath</a> instead, which has no hold.</p><div class="btn-row"><button class="btn ghost" type="button" data-show-holds>Show this practice anyway</button></div></div>')
-        main.append(f'<div data-breath-hold><h2>Breathe along</h2>{breath_widget([i["id"]], r, i["id"])}</div>')
-        main.append(holds_toggle(r))
-    elif i["kind"] == "breathing":
-        main.append(f'<h2>Breathe along</h2>{breath_widget([i["id"]], r, i["id"])}')
-    elif i["steps"]:
-        main.append(player(i, r))
-    if i["id"] == "med-scan":
+    if src["kind"] == "breathing" and src.get("breathHold"):
+        main.append(f'<div class="card sage" data-holds-hidden-note hidden><h2 class="mt0">Breath holds are hidden in this browser</h2><p>You chose to hide breath holds, or saved a health note that rules them out. Try the <a href="{item_href("breath-46", "../")}">slow out-breath</a> instead, which has no hold.</p><div class="btn-row"><button class="btn ghost" type="button" data-show-holds>Show this practice anyway</button></div></div>')
+        main.append(f'<div data-breath-hold><h2>Breathe along</h2>{breath_widget([src["id"]], asset_r, src["id"])}</div>')
+        main.append(holds_toggle(asset_r))
+    elif src["kind"] == "breathing":
+        main.append(f'<h2>Breathe along</h2>{breath_widget([src["id"]], asset_r, src["id"])}')
+    elif src["steps"]:
+        main.append(player(src, asset_r))
+    if src["id"] == "med-scan":
         main.append("</div>")
-    bg = BG.get(i["id"])
+    bg = BG.get(src["id"])
     if bg:
-        main.append(f'<div class="card"><h2 class="mt0">Where this comes from</h2><p>{E(bg["origin"])}</p><h2>Why it can help</h2><p>{E(bg["why"].replace("a year later than people in usual aftercare.", "a year later than people in usual aftercare. That study tested a longer, guided program, not this page."))}</p>{src_list(bg["sources"])}</div>')
-    links = [l for l in i["links"] if not l.get("inAppMeetings")]
+        origin = nz_plain(bg["origin"]) if country == "nz" else bg["origin"]
+        why = bg["why"].replace("a year later than people in usual aftercare.", "a year later than people in usual aftercare. That study tested a longer, guided program, not this page.")
+        if country == "nz":
+            why = nz_plain(why)
+        sources = bg["sources"]
+        if country == "nz":
+            sources = [{"title": nz_plain(s["title"]), "url": s["url"]} for s in bg["sources"]]
+        main.append(f'<div class="card"><h2 class="mt0">Where this comes from</h2><p>{E(origin)}</p><h2>Why it can help</h2><p>{E(why)}</p>{src_list(sources)}</div>')
+    links = [l for l in src["links"] if not l.get("inAppMeetings")]
     if links:
-        main.append(src_list(links, "Official pages" if i["category"] == "fellowship" else "Read more"))
-    if i.get("phoneDial"):
-        main.append(f'<p><a class="btn ghost" href="tel:{i["phoneDial"]}">Call {E(i["phoneDisplay"])}</a></p>')
-    if i["id"] == "fell-ga":
+        main.append(src_list(links, "Official pages" if src["category"] == "fellowship" else "Read more"))
+    if src.get("phoneDial"):
+        main.append(f'<p><a class="btn ghost" href="tel:{src["phoneDial"]}">Call {E(src["phoneDisplay"])}</a></p>')
+    if src["id"] == "fell-ga" and country == "nz":
+        main.append('<div class="card mt"><h2 class="mt0">Gambling Helpline</h2><p>Professional help, not a fellowship. Call 0800 654 655 or text 8006. Gambling Helpline describes the main line as a 24-hour freephone, for you or someone you are worried about.</p><div class="btn-row"><a class="btn ghost" href="tel:0800654655">Call 0800 654 655</a><a class="btn ghost" href="sms:8006">Text 8006</a><a class="btn ghost" href="https://gamblinghelpline.co.nz/" rel="noopener">gamblinghelpline.co.nz</a></div><p class="small">Checked 28 November 2026. HomeCircle does not host meetings.</p></div>')
+    elif src["id"] == "fell-ga":
         main.append('<div class="card mt"><h2 class="mt0">National Problem Gambling Helpline</h2><p>Professional help, not a fellowship: free, confidential and 24/7 by call, text or chat, for you or someone you\'re worried about. Run by the National Council on Problem Gambling.</p><div class="btn-row"><a class="btn ghost" href="tel:+18006973738">Call or text 1-800-MY-RESET (1-800-697-3738)</a><a class="btn ghost" href="sms:+18006973738">Text 1-800-697-3738</a><a class="btn ghost" href="https://www.ncpgambling.org/help-treatment/" rel="noopener">ncpgambling.org</a></div><p class="small">The Gamblers Anonymous number above is a fellowship line. Checked 5 November 2026.</p></div>')
     main.append(f'<p class="small">{E(L["gpLine"])}</p>')
-    body = "".join(parts) + f'<div class="layout"><div>{"".join(main)}</div>{aside(r)}</div>'
-    page(path, "library.html", f'{i["title"]} – HomeCircle Library', web(i["summary"]), body)
+    body = "".join(parts) + f'<div class="layout"><div>{"".join(main)}</div>{aside(nav_r, country)}</div>'
+    page(path, "library.html", f'{src["title"]} – HomeCircle Library', say(src["summary"]), body)
 
 def build_books():
     r = "../"; B = C["booksCopy"]
@@ -1059,5 +1308,10 @@ build_home(); build_library(); build_steps(); build_meditations(); build_meeting
 for i in C["items"]:
     build_item(i)
 build_books()
+import importlib.util
+_spec = importlib.util.spec_from_file_location("nz_build", ROOT / "tools" / "nz_build.py")
+_nz = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_nz)
+_nz.build_all(globals())
 build_sitemap()
 print("built")

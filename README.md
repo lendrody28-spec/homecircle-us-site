@@ -10,3 +10,7 @@ Hosting: GitHub Pages via `.github/workflows/pages.yml` (deploys `_site/` only, 
 Dropped for v1: families pages, events feed, meeting finder, Your circle, body/recovery-stages pages (AU-sourced).
 `tools/us_content.py` is the one-off script that converted the AU app-content.json (already applied).
 Helpline sources: SOURCES.md. Operator: Luke Endrody (sole trader), Queensland, Australia (ABN 53 687 374 897).
+
+## New Zealand section (`/nz/`)
+
+Country section on this same domain, for review before any launch. It has its own privacy and terms (Privacy Act 2020 and New Zealand consumer law). It does not use the Washington consumer-health pages. Crisis numbers are New Zealand only (111, 1737, Lifeline Aotearoa, TAUTOKO, Healthline, Alcohol Drug Helpline, Gambling Helpline). There is no New Zealand iOS app. A plain-link country switcher sits at the top of every US and NZ page. No Kai, no new browser storage. Do not merge until Hale and Finn sign the wording and the commit.

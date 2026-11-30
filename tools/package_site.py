@@ -57,23 +57,51 @@ for rel in published:
     for m in AU.finditer(t):
         fail(f"Australian number in {rel}: ...{t[max(0, m.start()-30):m.end()+30]!r}...")
 
-# 4. Every page: crisis bar first, canonical on the US domain, health privacy link in the footer.
-CRISIS = ['href="tel:911"', 'href="tel:988"', 'href="sms:988"', 'href="tel:18006624357"', 'href="tel:+18006973738"']
+# 4. Every page: crisis bar above the header, canonical on this domain, country switcher.
+# US pages keep Washington health-privacy links and US crisis numbers.
+# NZ pages keep NZ numbers only and must not carry the Washington policy.
+US_CRISIS = ['href="tel:911"', 'href="tel:988"', 'href="sms:988"', 'href="tel:18006624357"', 'href="tel:+18006973738"']
+NZ_CRISIS = ['href="tel:111"', 'href="tel:1737"', 'href="sms:1737"', 'href="tel:0800787797"', 'href="tel:0800654655"', 'href="tel:0800543354"']
+US_FRAME = "US emergency: 911 — outside the US? Switch country or call your local emergency number"
+NZ_FRAME = "NZ emergency: 111 — outside New Zealand? Switch country or call your local emergency number"
 pages = [r for r in published if r.endswith(".html")]
 for rel in pages:
     t = (OUT / rel).read_text()
+    nz = rel.startswith("nz/")
     body = t.split("<body>", 1)[-1]
     bar = re.search(r'<div class="crisis-bar".*?</div></div>', body, re.S)
     if not bar or body.index('<div class="crisis-bar"') > body.index("<header"):
         fail(f"{rel}: crisis bar missing or not above the header")
-    elif not all(c in bar.group(0) for c in CRISIS):
-        fail(f"{rel}: crisis bar missing a number")
-    want = SITE + "/" + ("" if rel == "index.html" else rel)
+    else:
+        need = NZ_CRISIS if nz else US_CRISIS
+        if not all(c in bar.group(0) for c in need):
+            fail(f"{rel}: crisis bar missing a number")
+        frame = NZ_FRAME if nz else US_FRAME
+        if frame not in bar.group(0):
+            fail(f"{rel}: crisis bar missing the country line")
+    if rel == "index.html":
+        want = SITE + "/"
+    elif rel == "nz/index.html":
+        want = SITE + "/nz/"
+    else:
+        want = SITE + "/" + rel
     if f'<link rel="canonical" href="{want}">' not in t:
         fail(f"{rel}: canonical tag is not {want}")
-    foot = t.split("<footer", 1)[-1]
-    if "health-privacy.html\">Consumer Health Data Privacy Policy</a>" not in foot:
-        fail(f"{rel}: footer missing Consumer Health Data Privacy Policy link")
+    if 'id="country"' not in t or "United States" not in t or "New Zealand" not in t:
+        fail(f"{rel}: country switcher missing")
+    foot = t.split("<footer", 1)[-1].split("</footer>", 1)[0]
+    if nz:
+        if "health-privacy.html" in t or "Consumer Health Data Privacy Policy" in t or "My Health My Data" in t:
+            fail(f"{rel}: Washington health-privacy text on an NZ page")
+        if 'href="tel:911"' in t or 'href="tel:988"' in t:
+            fail(f"{rel}: US emergency number on an NZ page")
+        if "Privacy Policy" not in foot or "Terms of Use" not in foot:
+            fail(f"{rel}: NZ footer missing privacy or terms")
+    else:
+        if "health-privacy.html\">Consumer Health Data Privacy Policy</a>" not in foot:
+            fail(f"{rel}: footer missing Consumer Health Data Privacy Policy link")
+        if 'href="tel:111"' in t or "1737" in t:
+            fail(f"{rel}: NZ number on a US page")
     for s in re.findall(r'<script[^>]+src="([^"]+)"', t):
         if not (OUT / rel).parent.joinpath(s.split("?")[0]).resolve().exists():
             fail(f"{rel}: script not published: {s}")
@@ -87,4 +115,4 @@ if len(locs) != len(pages): fail(f"sitemap.xml lists {len(locs)} URLs but {len(p
 print(f"_site: {len(published)} files, {len(pages)} pages")
 if fails:
     print("\n".join("FAIL " + f for f in fails)); sys.exit(1)
-print("ok: nothing excluded is published; no Kai; no AU numbers; crisis bar, canonical and health-privacy link on every page")
+print("ok: nothing excluded is published; no Kai; no AU numbers; US and NZ crisis bars, canonicals and country switcher checked")

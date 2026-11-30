@@ -11,8 +11,9 @@
   var running = 0;
   function practice(on) { running = Math.max(0, running + (on ? 1 : -1)); document.body.classList.toggle("practice-running", running > 0); }
 
-  /* Help pill: the link works without JavaScript (it goes to the Help page);
-     with JavaScript it opens Call 911 and Call 988 first. */
+  /* Help pill: the link works without JavaScript (it goes to the Help page).
+     With JavaScript it opens the help dialog already on the page. Phone numbers
+     stay in the HTML, not in this shared script. */
   var pill = document.getElementById("help-pill");
   var dlg = document.getElementById("help-dialog");
   if (pill && dlg && typeof dlg.showModal === "function") {
