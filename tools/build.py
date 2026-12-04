@@ -407,7 +407,7 @@ def footer(nav_r, country="us"):
     <h2>HomeCircle</h2>
     <p>Support for your recovery journey. Free, with no accounts, no sign-in, no cookies, no ads, no trackers and no analytics.</p>
     <p>{E(L["gpLine"])} {E(L["notMedicalDevice"])} In an emergency call <a href="tel:911">911</a>. Call or text <a href="tel:988">988</a> for the Suicide &amp; Crisis Lifeline.</p>
-    <p>{E(L["notAffiliated"])}</p>
+    <p>HomeCircle is independent and isn&#x27;t affiliated with or endorsed by Alcoholics Anonymous, Narcotics Anonymous or any other group listed on this site.</p>
   </div>
   <div><h2>Explore</h2><ul>{"".join(f'<li><a href="{nav_r}{h}">{E(t)}</a></li>' for h, t in PAGES)}<li><a href="{nav_r}before-you-drive.html">Before you drive</a></li><li><a href="{nav_r}families.html">Family &amp; supporters</a></li><li><a href="{nav_r}hard-moments.html">Hard moments</a></li></ul></div>
   <div><h2>About</h2><ul>
