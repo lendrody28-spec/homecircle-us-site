@@ -482,15 +482,15 @@ def build_home():
 <section class="hero">
   <div>
     <p class="eyebrow">Free · United States · No sign-in</p>
-    <h1><span class="grad-text">Support for your recovery journey</span></h1>
-    <p class="lede">HomeCircle is a free recovery support website for people in the United States. Breathe along with a guide, read plain-language guides and the 12 Steps, and find links to AA, NA and GA's own sites.</p>
+    <h1><span class="grad-text">Recovery support, at your own pace</span></h1>
+    <p class="lede">Whether you're just starting out or years in, you can take things one step at a time. HomeCircle is a free website for people in the United States: breathe along with a guide, read plain-language guides and the 12 Steps, and find links to AA, NA and GA's own sites.</p>
     <div class="btn-row"><a class="btn" href="start-here.html">Start here</a><a class="btn ghost" href="support-now.html">I need support now</a><a class="btn ghost" href="meditations.html">Breathe now</a><a class="btn ghost" href="library.html">Open the Library</a><a class="btn ghost" href="help.html">Get help</a></div>
     <p class="small">Everything here is free. No accounts, no cookies, no ads, no trackers and no analytics. Anything you save stays in this browser. Read our <a href="{HEALTH_PRIVACY}">Consumer Health Data Privacy Policy</a>.</p>
   </div>
-  <div class="hero-art"><img src="assets/logo-192.png" alt="HomeCircle logo: three people with arms raised inside a circle" width="260" height="260"><p>You're not alone.</p></div>
+  <div class="hero-art"><img src="assets/logo-192.png" alt="HomeCircle logo: three people with arms raised inside a circle" width="260" height="260"><p>You don't have to carry it by yourself.</p></div>
 </section>
 <div class="notice"><strong>Need help right now?</strong> {E(L["notMedicalDevice"])} In an emergency call <a href="tel:911">911</a>. For crisis support call or text <a href="tel:988">988</a>. <a href="support-now.html">I need support now</a> puts those lines first, then a short grounding exercise.</div>
-{doors("start-here.html", "A numbered path: safety first, a calm tool, a first meeting, and official meeting finders.", "families.html", "If you are worried about a partner, family member or friend. Safety lines come first, then a calm conversation.")}
+{doors("start-here.html", "A gentle, step-by-step path: safety first, a calm tool, what a first meeting is like, and official meeting finders.", "families.html", "Worried about a partner, family member or friend? Start with the safety lines, then find a way into a calm conversation.")}
 <h2>What you can do here</h2>
 <div class="grid g4">{tiles}</div>
 <div class="grid g2 mt">
